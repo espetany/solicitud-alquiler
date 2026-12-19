@@ -25,6 +25,7 @@
 <p class="covlead">Son 5 pasos cortos. Lo que escribáis se guarda en este dispositivo hasta que enviéis la solicitud.</p>
 <p class="mark" id="demo">Borrador de Grupo Espetany · los datos no se envían todavía</p>
 <button type="button" class="go" id="empezar">Empezar solicitud</button>
+<div class="yaf"><span>¿Ya tenéis aprobada la garantía de impago con Finaer?</span><button type="button" class="finb" id="empezarF">Sí, ya la tenemos</button></div>
 <div class="tres">
 <div><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
@@ -51,7 +52,7 @@
 <div><div class="tl"><div class="c on">2</div><div class="ln"></div></div><b>Os escribimos para la visita</b><span>Concertamos día y hora</span></div>
 <div><div class="tl"><div class="c on">3</div></div><b>Estudiamos la solicitud</b><span>Os contestamos lo antes posible</span></div>
 </div>
-<div class="fin"><div><b>¿Preferís pedir la garantía directamente a Finaer, sin pasar por nosotros?</b><span>Podéis hacerlo vosotros mismos. Solo tenéis que indicar en su solicitud que ya tenéis una vivienda vista con Espetany.</span></div><a class="finb" href="https://finaer.es/es" target="_blank" rel="noopener">Ir a Finaer ↗</a></div>
+<div class="fin finx"><b>¿Cómo preferís hacerlo?</b><div class="finop"><p><b>Opción 1 · Primero la garantía con Finaer.</b> Podéis pedir el estudio directamente a Finaer, sin pasar por nosotros. Cuando os lo aprueben, escribidnos a alquiler@espetany.com indicando la vivienda que queréis y adjuntando la aprobación de Finaer, y seguimos con la solicitud y la visita.</p><a class="finb" href="https://finaer.es/es" target="_blank" rel="noopener">Ir a Finaer ↗</a></div><div class="finop"><p><b>Opción 2 · A través de nosotros.</b> Rellenad esta solicitud y elegid si preferís entregar la documentación antes o después de la visita. Os pediremos los datos básicos y los ingresos para saber si la visita es viable. Cuando recibamos la documentación, nos encargamos nosotros del estudio con Finaer.</p></div></div>
 <h2>Antes de empezar</h2>
 <div class="det"><b>Requisitos para alquilar</b><ul><li>Ingresos netos de al menos 2,5 veces la renta</li><li>Primer mes de renta más 1 mes de fianza</li><li>Contrato mínimo de 1 año</li><li>Suministros a nombre del inquilino</li></ul></div>
 <div class="det"><b>¿Quién paga el IBI y la comunidad?</b><p>Los paga el propietario. No tienen coste para el inquilino.</p></div>
@@ -93,6 +94,7 @@
 <div class="opts">
 <label class="opt"><input type="radio" name="paso" id="paso_visita" value="visita"><span>Visitar primero y enviar la documentación después</span></label>
 <label class="opt"><input type="radio" name="paso" id="paso_docs" value="docs"><span>Enviar la documentación ya, antes de la visita</span></label>
+<label class="opt"><input type="radio" name="paso" id="paso_finaer" value="finaer"><span>Ya tenemos la garantía aprobada por Finaer</span></label>
 </div>
 </section>
 
@@ -145,6 +147,14 @@
 </aside>
 </div>
 
+<section class="card hide" id="sAviso">
+<h2>Antes de seguir</h2>
+<p id="avisoTxt">El propietario de esta vivienda prefiere no tener animales. En algunos casos se valora según el tamaño y las condiciones. Contadnos cómo es vuestro animal y podéis seguir con la solicitud.</p>
+<div id="avisoMasc"><label for="mascdet">Tipo y tamaño del animal *</label><input id="mascdet" name="mascdet" placeholder="Por ejemplo: perro pequeño, 6 kg">
+<label for="mascseg" style="margin-top:12px">¿Estaríais dispuestos a contratar un seguro de responsabilidad civil para el animal? *</label>
+<select id="mascseg" name="mascseg"><option value="">Elige</option><option>Sí</option><option>Lo valoraríamos</option><option>No</option></select></div>
+</section>
+
 <section class="card" id="sGar">
 <h2 id="hGar">Garantías</h2>
 <label for="garantia">Si Finaer no aprueba la solicitud o pide un avalista que no tenéis, ¿aceptaríais otra garantía?</label>
@@ -163,8 +173,10 @@
 
 <section class="card" id="sDocs">
 <h2 id="hDocs">Documentación</h2>
-<p class="hint" id="docsHint"></p>
-<div class="files" id="uploads"></div>
+<p class="hint" id="docsElegir">Elegid cómo preferís hacerlo.</p>
+<div class="opc hide" id="opF"><span class="tag">Garantía aprobada</span><h3>Ya tenéis la garantía de Finaer</h3><p>No hace falta subir documentación. Cuando termine esta solicitud, escribidnos a alquiler@espetany.com adjuntando la aprobación de Finaer.</p><label for="finref">Referencia o fecha de la aprobación de Finaer (opcional)</label><input id="finref" name="finref"></div>
+<div class="opc op1" id="op1"><span class="tag">Opción 1</span><h3>Con Finaer</h3><p>Pedid vosotros la garantía directamente a Finaer. En su solicitud, indicad que ya tenéis una vivienda vista con Espetany y cuál es. Cuando os la aprueben, escribidnos a alquiler@espetany.com con la aprobación y seguimos con la visita.</p><div class="opbtns"><button type="button" class="go sm" id="finTerminar">Terminar la solicitud y pedir la garantía en Finaer</button></div><p class="hint" style="margin:10px 0 0">Primero se envía esta solicitud y después os llevamos a Finaer.</p></div>
+<div class="opc op2" id="op2"><span class="tag">Opción 2</span><h3>A través de nosotros</h3><p class="hint" id="docsHint"></p><div class="files" id="uploads"></div></div>
 </section>
 </div>
 
@@ -189,8 +201,9 @@
 
 <section class="card hide" id="gracias">
 <h2>¡Solicitud enviada!</h2>
-<p>Gracias. Hemos recibido vuestra solicitud y os contactaremos lo antes posible.</p>
-<p class="hint" id="graciasVisita">Os escribiremos para concertar la visita. La documentación nos la podéis enviar después.</p>
+<p>Gracias, hemos recibido vuestra solicitud. La estudiaremos y os contactaremos lo antes posible.</p>
+<p class="hint hide" id="graciasVisita"></p>
+<div class="opc" id="graciasFin" style="margin-top:18px"><span class="tag">Último paso</span><h3>Ahora pedid la garantía en Finaer</h3><p>En su solicitud, indicad que ya tenéis una vivienda vista con Espetany y cuál es. Cuando os la aprueben, escribidnos a alquiler@espetany.com con la aprobación y seguimos con la visita.</p><a class="go sm" style="display:inline-block;text-decoration:none" href="https://finaer.es/es" target="_blank" rel="noopener">Ir a Finaer ↗</a></div>
 <div class="actions"><button type="button" class="ghost" id="otra">Enviar otra solicitud</button></div>
 </section>
 
@@ -206,6 +219,7 @@
 
 </div>
 </main>
+<div class="modal hide" id="bloqueo" role="dialog" aria-modal="true"><div class="mbox"><h2 id="bloqT">Esta vivienda no encaja con vuestro perfil</h2><p id="bloqP">Gracias por vuestro interés. Por las condiciones de esta vivienda, vuestro perfil no encaja con esta casa. Puede que sí encaje con otra: podéis elegir otra vivienda o escribirnos a alquiler@espetany.com.</p><div class="actions"><button type="button" class="ghost" id="bloqCerrar">Cerrar</button><button type="button" id="bloqOtra">Elegir otra vivienda</button></div></div></div>
 <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
 <div class="mbox">
 <h2 id="mTitle">Falta esta documentación</h2>

@@ -3,6 +3,7 @@
 const $=i=>document.getElementById(i);
 // Dirección de la hoja de Google (Apps Script). Vacío = modo prueba: no envía nada.
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwWJp42S7iBmM6VyWB4KJscjQp4jX61rxkwom8K_GtKJh15E4k61g2oBeepFX01v9fj/exec';
+const COMPROBAR_ACTIVA=false;// poner en true cuando el script de Google entienda accion:'comprobar'
 const MAX_MB_ARCHIVO=5;
 const MAXT=6; // máximo de titulares / menores
 // Viviendas de respaldo. Con ENDPOINT, la lista real se lee de la pestaña "Viviendas" de la hoja.
@@ -190,7 +191,7 @@ $('edadWrap').innerHTML=Array.from({length:MAXT},(_,i)=>`<div class="hide" id="e
 const nAd=()=>Math.min(Math.max(parseInt(val('adultos'))||1,1),MAXT);
 const nMe=()=>Math.min(Math.max(parseInt(val('menores'))||0,0),MAXT);
 const empMode=()=>val('quien')==='emp';
-const visita=()=>val('paso')==='visita';
+const visita=()=>val('paso')==='visita';const conFin=()=>val('paso')==='finaer';
 const perfil=k=>val('perfil_'+k);
 const nombreT=i=>val('nom_'+i)||(empMode()?'Ocupante ':'Titular ')+i;
 const compl=i=>[...document.querySelectorAll(`input[name=compl_${i}]:checked`)].map(x=>x.value);
@@ -290,7 +291,7 @@ $('lista').innerHTML=g.map(([t,ds])=>(g.length>1?`<p class="grp">${esc(t)}</p>`:
 
 const prev={};fileInputs().forEach(x=>prev[x.id]=x.files);
 const nmF=id=>{const fl=prev[id];return fl&&fl.length?[...fl].map(x=>x.name).join(', '):''};
-T('docsHint',vi);
+T('docsHint',vi);T('op1',conFin());T('op2',conFin());T('opF',!conFin());T('docsElegir',conFin());
 $('docsHint').textContent='Habéis elegido enviarla antes de la visita. Podéis subirla ahora o enviarla más tarde.';
 if(vi){
 $('uploads').innerHTML=`<div class="after"><p class="afterT">Después de la visita nos enviaréis:</p>`+g.map(([t,ds])=>{const docs=[...new Set(ds.map(d=>d[0]).filter(d=>!d.startsWith('Recomendado')))];return (g.length>1?`<p class="grp">${esc(t)}</p>`:'')+`<ul>${docs.map(d=>`<li>· <span>${esc(d)}</span></li>`).join('')}</ul>`}).join('')+`</div><p class="hint" style="margin-top:12px">Si queréis, también podréis añadir otros documentos que os parezcan importantes: contrato de trabajo, vida laboral, una carta…</p>`;
@@ -395,7 +396,7 @@ if(!em){D[P+'Vivienda actual']=[vis('donde_'+i),vis('motivo_'+i)&&('Motivo: '+vi
 D[P+'Situación laboral']=labTxt(k);D[P+'Ingresos netos (€/mes)']=eur(k)||'';D[P+'Detalle ingresos']=ingTxt(k);
 D[P+'Avalista']=avTxt(i);D[P+'Ingresos avalista (€/mes)']=val('aval_'+i)==='Sí'?(eur('a'+i)||''):'';}
 }
-Object.assign(D,{'Acepta otra garantía':em?'':val('garantia'),'Nota':val('nota'),'Cómo nos conoció':val('fuente'),'Documentación pendiente':pend.join(' | '),'Resumen completo':resumen()});
+Object.assign(D,{'Mascota (negociable): tipo y tamaño':val('mascdet'),'Mascota (negociable): seguro de responsabilidad civil':val('mascseg'),'Acepta otra garantía':em?'':val('garantia'),'Nota':val('nota'),'Cómo nos conoció':val('fuente'),'Documentación pendiente':pend.join(' | '),'Resumen completo':resumen()});
 return D;}
 
 // ---------- Validación y envío ----------
@@ -419,7 +420,7 @@ if(el.type==='radio'){if(vistos.has(el.name))continue;vistos.add(el.name);if(!f.
 if(!String(el.value).trim())bad.push([el.id,secName(el)]);}
 return bad;}
 // ---------- Pantallas por pasos ----------
-const PASOS=[['La vivienda',['sViv']],['Cómo seguir y visita',['sPaso','sVisita']],['Quién vivirá',['sEmp','p3','sGar']],['Documentación y nota',['p4']],['Consentimiento y envío',['sEnv']]];
+const PASOS=[['La vivienda',['sViv']],['Cómo seguir y visita',['sPaso','sVisita']],['Quién vivirá',['sEmp','p3','sGar','sAviso']],['Documentación y nota',['p4']],['Consentimiento y envío',['sEnv']]];
 let paso=0;
 const pasoDe=id=>{const el=$(id);return PASOS.findIndex(([,ss])=>ss.some(s=>$(s).contains(el)))};
 function resumenFinal(){const o=$('ref').selectedOptions[0],viv=o&&o.value?o.text.split(' · ')[0]:'—',emp=empMode(),n=nAd();let ing=0,av=0,conAv=false;
@@ -437,9 +438,31 @@ $('prev').classList.toggle('off',paso===0);$('next').classList.toggle('off',paso
 if(paso===4)resumenFinal();applyLang();guardar();if(scroll)$('steps').scrollIntoView({block:'start'});}
 function marcar(bad){f.querySelectorAll('.err').forEach(x=>x.classList.remove('err'));bad.forEach(([x])=>{const e=$(x);(e.type==='radio'?e.closest('.opts'):e).classList.add('err')});}
 const textoFaltas=bad=>tr('Falta completar: ')+[...new Set(bad.map(([,s])=>s))].map(x=>tr(x)).join(', ')+'.';
-$('next').addEventListener('click',()=>{if(val('duracion')==='Menos de 1 año'){$('navMsg').textContent=tr('Solo alquilamos con una duración mínima de 1 año.');$('duracion').focus();return;}const bad=faltas().filter(([id])=>pasoDe(id)===paso);marcar(bad);
+
+// ---- Comprobación de perfil (paso 3) ----
+let avisoOk=false;
+const estIng=()=>{if(empMode())return 'ok';const r=num('renta'),n=nAd();if(!(r>0))return 'ok';let ing=0,av=0;for(let i=1;i<=n;i++){ing+=Math.round(eur(String(i)));if(val('aval_'+i)==='Sí')av+=Math.round(eur('a'+i))}if(ing+av<=0)return 'ok';const need=Math.round(r*RATIO);return ing>=need?'ok':(av>0&&ing+av>=need?'ok':(ing>=r*2?'ok':'no'))};
+async function comprobar(){
+const mas=Array.from({length:nAd()},(_,i)=>val('mascotas_'+(i+1))).filter(x=>x&&x!=='No');
+const fum=Array.from({length:nAd()},(_,i)=>val('fuma_'+(i+1))).filter(x=>x==='Sí');
+const q={accion:'comprobar',vivienda:$('ref').value,perfil:String(datos()['Perfil del grupo']||''),mascotas:mas.length?'Sí':'No',fumadores:fum.length?'Sí':'No'};
+if(!ENDPOINT){const hijos=/hijos/.test(q.perfil);return {ok:true,resultado:hijos?'bloquea':((q.mascotas==='Sí'||q.fumadores==='Sí')?'avisa':'ok'),avisos:[q.mascotas==='Sí'?'mascotas':'',q.fumadores==='Sí'?'fumadores':''].filter(Boolean)}}
+if(!COMPROBAR_ACTIVA)return {ok:true,resultado:'ok'};try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify(q)});return await r.json()}catch(e){return {ok:false}}}
+async function pasoTres(){
+if(estIng()==='no'){$('navMsg').textContent=tr('Con estos ingresos no podemos continuar. Añadid otro adulto que vaya a vivir en la casa o presentad un avalista.');return false}
+const r=await comprobar();
+if(r&&r.resultado==='bloquea'){$('bloqueo').classList.remove('hide');$('bloqOtra').focus();return false}
+if(r&&r.resultado==='avisa'&&!avisoOk){const m=(r.avisos||[]).includes('mascotas');$('sAviso').classList.remove('hide');$('avisoMasc').classList.toggle('hide',!m);
+$('avisoTxt').textContent=m?tr('El propietario de esta vivienda prefiere no tener animales. En algunos casos se valora según el tamaño y las condiciones. Contadnos cómo es vuestro animal y podéis seguir con la solicitud.'):tr('El propietario de esta vivienda prefiere no fumadores. Lo valoraremos al estudiar la solicitud. Podéis seguir.');
+if(m){$('mascdet').focus();$('navMsg').textContent=tr('Falta completar: ')+tr('el animal')+'.';avisoOk=false;if(val('mascdet').trim()&&val('mascseg')){avisoOk=true;$('navMsg').textContent='';return true}return false}
+avisoOk=true;$('navMsg').textContent=tr('Podéis seguir. Lo tendremos en cuenta al estudiar la solicitud.');return false}
+return true}
+$('bloqCerrar').addEventListener('click',()=>$('bloqueo').classList.add('hide'));
+$('bloqOtra').addEventListener('click',()=>{$('bloqueo').classList.add('hide');verPaso(0,true);$('ref').focus()});
+$('next').addEventListener('click',async()=>{if(val('duracion')==='Menos de 1 año'){$('navMsg').textContent=tr('Solo alquilamos con una duración mínima de 1 año.');$('duracion').focus();return;}const bad=faltas().filter(([id])=>pasoDe(id)===paso);marcar(bad);
 if(bad.length){$('navMsg').textContent=textoFaltas(bad);$(bad[0][0]).focus();return;}
-if(paso===3&&!visita()){const p=pendientes();if(p.length){abrirModal(p);return;}}
+if(paso===2&&!(await pasoTres()))return;
+if(paso===3&&!visita()&&!conFin()){const p=pendientes();if(p.length){abrirModal(p);return;}}
 verPaso(paso+1,true);});
 function abrirModal(p){$('mLista').innerHTML=p.map(([t,m])=>`<p class="grp">${esc(t)}</p><ul>${m.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`).join('');$('modal').classList.remove('hide');applyLang($('modal'));$('mNo').focus();}
 const cerrarModal=()=>$('modal').classList.add('hide');
@@ -452,6 +475,8 @@ $('topMeter').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 if(b.dataset.act==='adulto'){verPaso(0,true);$('adultos').focus();return}
 let i=1;for(;i<=nAd();i++)if(val('aval_'+i)!=='Sí')break;if(i>nAd())i=1;
 const s=$('aval_'+i);s.value='Sí';s.dispatchEvent(new Event('change',{bubbles:true}));s.scrollIntoView({block:'center'});s.focus();});
+$('empezarF').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);$('paso_finaer').checked=true;$('paso_finaer').dispatchEvent(new Event('change',{bubbles:true}))});
+let irFin=false;$('finTerminar').addEventListener('click',()=>{irFin=true;verPaso(4,true)});
 $('empezar').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0)});
 $('prev').addEventListener('click',()=>verPaso(paso-1,true));
 f.addEventListener('submit',e=>{
@@ -490,7 +515,7 @@ const archivos=[];for(const [doc,fl] of files)archivos.push({doc,nombre:fl.name,
 const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({web:$('web').value,datos:datos(),archivos})});
 const j=await res.json();if(!j.ok)throw new Error(j.error||'error');
 f.querySelectorAll('section.card').forEach(c=>c.classList.add('hide'));['p3','p4'].forEach(x=>$(x).classList.add('hide'));['nav','steps','topMeter'].forEach(x=>$(x).classList.add('hide'));borrar();
-$('graciasVisita').classList.toggle('hide',!visita());$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
+$('graciasVisita').classList.toggle('hide',!visita());$('graciasFin').classList.toggle('hide',!(irFin||conFin()));$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
 }catch(e){msg.textContent=tr('No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.');}
 finally{btn.disabled=false}
 }
