@@ -515,7 +515,7 @@ const archivos=[];for(const [doc,fl] of files)archivos.push({doc,nombre:fl.name,
 const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({web:$('web').value,datos:datos(),archivos})});
 const j=await res.json();if(!j.ok)throw new Error(j.error||'error');
 f.querySelectorAll('section.card').forEach(c=>c.classList.add('hide'));['p3','p4'].forEach(x=>$(x).classList.add('hide'));['nav','steps','topMeter'].forEach(x=>$(x).classList.add('hide'));borrar();
-$('graciasVisita').classList.toggle('hide',!visita());$('graciasFin').classList.toggle('hide',!(irFin||conFin()));$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
+$('graciasVisita').classList.toggle('hide',!visita());$('graciasFin').classList.toggle('hide',!irFin);$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
 }catch(e){msg.textContent=tr('No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.');}
 finally{btn.disabled=false}
 }
