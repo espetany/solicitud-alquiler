@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitud de alquiler</title>
+<meta name="claude:search" content="Cuestionario bilingüe por titulares (español e inglés) de solicitud para posibles inquilinos de una vivienda en alquiler, con selector de vivienda. El solicitante indica identidad, quién vivirá en la vivienda, situación laboral, ingresos y moneda, garantías y una nota libre, y la página le muestra la documentación que debe aportar según su perfil. Formulario por pasos con lista de documentos dinámica y resumen final copiable, similar a un formulario de preselección de inquilinos o de seguro de impago.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f3f8);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9d8e3,#1f4c5e);--soft:light-dark(#4b6773,#9dbcc8);--acc:#ff2e7e;--ok:light-dark(#0b7a55,#5fd3a6);--warn:light-dark(#a35a00,#ffb357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:700;margin-bottom:6px}
+h3{font-size:18px;font-weight:500;margin:18px 0 8px}
+p{margin:0 0 10px}
+.lead{max-width:62ch;color:var(--soft);margin-top:12px;font-size:17px}
+.mark{font-size:13px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.hint{color:var(--soft);font-size:14px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+label small{font-weight:400;color:var(--soft)}
+input,select,textarea{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:120px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opt{margin:0;font-weight:500;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.opt input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt em{font-style:normal;font-size:12px;margin-left:6px;color:var(--acc);font-weight:600}
+.hide{display:none!important}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--acc)}
+aside{position:sticky;top:16px}
+@media(max-width:900px){aside{position:static}}
+.docs{background:var(--ink);color:var(--bg);border-radius:16px;padding:clamp(18px,3vw,26px)}
+.docs h2{color:var(--bg)}
+.docs .sub{opacity:.8;font-size:14px;margin-bottom:12px}
+.docs ul{list-style:none;padding:0;margin:0}
+.docs li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bg) 22%,transparent)}
+.docs li b{display:block;font-weight:600}
+.docs li span{font-size:13px;opacity:.78}
+.docs .grp{font-family:"Space Grotesk",sans-serif;font-size:14px;color:var(--acc);margin:16px 0 2px}
+.meter{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent)}
+.bar{height:12px;border-radius:6px;background:color-mix(in srgb,var(--bg) 20%,transparent);overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.big{font-family:"Space Grotesk",sans-serif;font-size:34px;font-weight:700;line-height:1}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:10px 20px;border-radius:999px;border:0;cursor:pointer;background:var(--acc);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.files{display:grid;gap:10px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.file input{min-height:0;padding:6px;font-size:14px;border:0;background:transparent}
+.file b{font-size:14px;font-weight:600}
+@media(max-width:600px){.file{grid-template-columns:minmax(0,1fr)}}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;max-height:420px;overflow:auto}
+.err{border-color:var(--acc)!important}
+.msg{font-size:14px;color:var(--acc);font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--ink);margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lang{display:flex;gap:6px}
+.lang button{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-weight:600;font-size:15px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lang svg{width:24px;height:16px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+button[disabled]{opacity:.6;cursor:wait}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.grid:has(> aside.hide){grid-template-columns:minmax(0,1fr);max-width:820px}
+header .wrap{max-width:820px}
+.topm{margin-bottom:18px}
+.req{background:#fff;border:2px solid var(--acc);border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:16px;line-height:1.5}
+.off{display:none!important}
+.logo{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.16em;color:var(--acc);margin-bottom:6px}
+.steps{margin-bottom:14px}
+.stepTxt{font-size:15px;margin-bottom:6px}
+.stepTxt b{font-family:"Space Grotesk",sans-serif}
+.stepBar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.stepBar i{display:block;height:100%;width:20%;background:var(--acc);transition:width .25s}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.nav #next{margin-left:auto}
+.nav .msg{flex-basis:100%;order:3}
+button.link{background:none;color:var(--soft);min-height:0;padding:4px 0;font-weight:500;font-size:14px;text-decoration:underline;order:4}
+.aviso{background:#fff4d6;border:2px solid #e0a800;border-radius:12px;padding:12px 16px;margin-bottom:16px;line-height:1.5}
+.reqT{margin:14px 0 4px;font-size:14px;font-weight:600}
+.reqs{margin:0;padding-left:18px;font-size:14px;opacity:.85;line-height:1.5}
+.reqs li{margin:2px 0}
+#firmaTxt{display:block;font-weight:600}
+.opts.err{outline:2px solid var(--acc);outline-offset:4px;border-radius:12px}
+input[readonly]{opacity:.85;cursor:not-allowed}
+.stop{background:#fde7ef;border:2px solid var(--acc);border-radius:12px;padding:12px 16px;margin:4px 0 16px;line-height:1.5}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<div class="wrap">
+<div class="top">
+<div>
+<!-- LOGO: sustituir el texto por <img src="logo.png" alt="Grupo Espetany" height="40"> -->
+<div class="logo" id="logo">GRUPO ESPETANY</div>
+<h1>Solicitud de alquiler</h1>
+</div>
+<div class="lang" role="group" aria-label="Idioma / Language">
+<button type="button" id="lang_es" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>Español</button>
+<button type="button" id="lang_en" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#uk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></g></svg>English</button>
+</div>
+</div>
+<p class="lead">Son 5 pasos cortos y tardaréis unos 5 minutos. Lo que vayáis escribiendo se guarda en este dispositivo hasta que enviéis la solicitud.</p>
+<p class="mark" id="demo">Borrador de Grupo Espetany · los datos no se envían todavía</p>
+</div>
+</header>
+
+<main class="band">
+<div class="wrap grid">
+<form id="f" novalidate>
+<div class="steps" id="steps"><div class="stepTxt"><b id="stepNum"></b> <span id="stepName"></span></div><div class="stepBar"><i id="stepBar"></i></div></div>
+<div class="docs topm" id="topMeter">
+<p style="margin:0;font-size:14px;opacity:.85">Ingresos de los titulares frente a la renta</p>
+<div class="big" id="ratio">—</div>
+<p style="margin:4px 0 0;font-size:14px;opacity:.85" id="ratioNec"></p>
+<div class="bar"><i id="ratioBar"></i></div>
+<span class="tag" id="ratioTag">Indica renta e ingresos</span>
+<p class="reqT">Requisitos:</p>
+<ul class="reqs">
+<li>Los ingresos netos de los titulares deben ser al menos 2,5 veces la renta.</li>
+<li>A la firma se paga el primer mes de renta más 1 mes de fianza. <span id="firmaTxt"></span></li>
+<li>La duración mínima del contrato es de 1 año.</li>
+<li>Es obligatorio cambiar los suministros (luz, agua, gas…) a nombre del inquilino.</li>
+</ul>
+</div>
+
+<section class="card" id="sViv">
+<h2>La vivienda</h2>
+<div class="row">
+<div><label for="ref">Vivienda a la que os postuláis *</label><select id="ref" name="ref"></select></div>
+<div><label for="renta">Renta mensual (€)</label><input id="renta" name="renta" type="number" readonly tabindex="-1" placeholder="Se rellena al elegir la vivienda"></div>
+<div><label for="entrada">Fecha de entrada deseada</label><input id="entrada" name="entrada" type="date"></div>
+</div>
+<div class="row">
+<div><label for="duracion">Tiempo que prevéis quedaros</label>
+<select id="duracion" name="duracion"><option value="">Elige</option><option>Menos de 1 año</option><option>1 a 3 años</option><option>Más de 3 años</option><option>Indefinido / vivienda habitual a largo plazo</option></select></div>
+<div><label for="mascotas">Mascotas</label>
+<select id="mascotas" name="mascotas"><option value="">Elige</option><option>No</option><option>Perro</option><option>Gato</option><option>Otra</option></select></div>
+<div><label for="fuma">¿Alguien fuma en la vivienda?</label>
+<select id="fuma" name="fuma"><option value="">Elige</option><option>No</option><option>Sí</option></select></div>
+</div>
+<div class="stop hide" id="cortaStop"><b>Lo sentimos, no podemos continuar con la solicitud.</b> Solo alquilamos con una duración mínima de 1 año. Si vuestros planes cambian, podéis volver a rellenarla.</div>
+<label>¿Quién alquila?</label>
+<div class="opts">
+<label class="opt"><input type="radio" name="quien" id="quien_part" value="part"><span>Particulares</span></label>
+<label class="opt"><input type="radio" name="quien" id="quien_emp" value="emp"><span>Una empresa para sus trabajadores</span></label>
+</div>
+<div class="row">
+<div><label for="adultos">Adultos que vivirán</label><input id="adultos" name="adultos" type="number" min="1" max="6" value="1" inputmode="numeric"></div>
+<div><label for="menores">Menores que vivirán</label><input id="menores" name="menores" type="number" min="0" max="6" value="0" inputmode="numeric"></div>
+</div>
+<p class="hint" id="titHint">Todos los adultos serán titulares del contrato, tengan ingresos o no. Cada uno tendrá su ficha en el paso 3.</p>
+<div class="row hide" id="edadWrap"></div>
+</section>
+
+<section class="card" id="sPaso">
+<h2>¿Cómo quieres continuar?</h2>
+<p class="hint">La documentación nunca es obligatoria para enviar este cuestionario.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="paso" id="paso_visita" value="visita"><span>Visitar primero y enviar la documentación después</span></label>
+<label class="opt"><input type="radio" name="paso" id="paso_docs" value="docs"><span>Enviar la documentación ya, antes de la visita</span></label>
+</div>
+</section>
+
+<section class="card" id="sVisita">
+<h2>La visita <small style="font-size:15px;font-weight:500;color:var(--soft)">(no es obligatoria, pero sí recomendable)</small></h2>
+<p class="hint" id="visitaHint">Para la visita solo necesitamos lo básico, pero rellenad con detalle la situación laboral y los ingresos de cada titular.</p>
+<div class="row">
+<div><label for="fvisita">Primera fecha en que podríais venir</label><input id="fvisita" name="fvisita" type="date"></div>
+<div><label for="franja">Franja horaria</label>
+<select id="franja" name="franja"><option value="">Elige</option><option>Mañana</option><option>Mediodía</option><option>Tarde</option><option>Indiferente</option></select></div>
+<div><label for="visitaQuien">¿Quién vendrá a la visita?</label>
+<select id="visitaQuien" name="visitaQuien"><option value="">Elige</option><option>Solo una persona</option><option>Todos los futuros ocupantes</option><option>Alguien en nuestro nombre</option><option>Prefiero videollamada</option></select></div>
+</div>
+<label>¿Qué días os vienen mejor?</label>
+<div class="opts">
+<label class="opt"><input type="checkbox" name="dias" id="d_lab" value="Entre semana"><span>Entre semana</span></label>
+<label class="opt"><input type="checkbox" name="dias" id="d_sab" value="Sábados"><span>Sábados</span></label>
+<label class="opt"><input type="checkbox" name="dias" id="d_cual" value="Cualquier día"><span>Cualquier día</span></label>
+</div>
+</section>
+
+<section class="card hide" id="sEmp">
+<h2>Datos de la empresa</h2>
+<div class="row">
+<div><label for="eRazon">Nombre de la empresa *</label><input id="eRazon" name="eRazon"></div>
+<div><label for="eCif">CIF / NIF de la empresa *</label><input id="eCif" name="eCif"></div>
+</div>
+<div class="row">
+<div><label for="eAdm">Nombre y apellidos del administrador *</label><input id="eAdm" name="eAdm"></div>
+<div><label for="eAdmDoc">Documento del administrador</label><select id="eAdmDoc" name="eAdmDoc"><option value="">Elige</option><option value="DNI">DNI</option><option value="NIE">NIE / TIE</option><option value="Pasaporte">Pasaporte</option></select></div>
+<div><label for="eAdmNum">Número de documento del administrador *</label><input id="eAdmNum" name="eAdmNum"></div>
+</div>
+<h3>Persona de contacto</h3>
+<div class="row">
+<div><label for="eCont">Nombre y apellidos *</label><input id="eCont" name="eCont"></div>
+<div><label for="eTel">Teléfono *</label><input id="eTel" name="eTel" type="tel"></div>
+<div><label for="eMail" id="lMail">Email (opcional)</label><input id="eMail" name="eMail" type="email"></div>
+</div>
+</section>
+
+<div id="titulares"></div>
+
+<section class="card" id="sGar">
+<h2 id="hGar">Garantías</h2>
+<label for="garantia">Si el seguro de impago no aprueba la solicitud o pide un avalista que no tenéis, ¿aceptaríais otra garantía?</label>
+<p class="hint">Por ejemplo, una garantía retornable de 3 meses de renta que ofrece el seguro. Se devuelve cuando acreditáis estabilidad laboral presentando la documentación.</p>
+<div class="row" style="max-width:420px"><div><select id="garantia" name="garantia" aria-label="Garantía adicional"><option value="">Elige</option><option>Sí</option><option>Depende del importe</option><option>No</option></select></div></div>
+</section>
+
+<section class="card" id="sNota">
+<h2 id="hNota">Nota</h2>
+<label for="nota">¿Algo que debamos saber de vuestra situación?</label>
+<p class="hint">Por ejemplo: venís trasladados por la empresa, buscáis colegio cerca, teletrabajáis, ingresos variables…</p>
+<textarea id="nota" name="nota"></textarea>
+<div class="row" style="max-width:420px;margin-top:14px"><div><label for="fuente">¿Cómo nos habéis conocido? (opcional)</label><select id="fuente" name="fuente"><option value="">Elige</option><option>Idealista</option><option>Fotocasa</option><option>Habitaclia</option><option>Redes sociales</option><option>Recomendación</option><option>Web de Espetany</option><option>Otro</option></select></div></div>
+</section>
+
+<section class="card" id="sDocs">
+<h2 id="hDocs">Documentación <small style="font-size:15px;font-weight:500;color:var(--soft)">(opcional)</small></h2>
+<p class="hint" id="docsHint"></p>
+<div class="files" id="uploads"></div>
+</section>
+
+<section class="card" id="sEnv">
+<h2 id="hEnv">Consentimiento y envío</h2>
+<label class="check"><input type="checkbox" id="rgpd" name="rgpd"><span>Aceptamos que Grupo Espetany trate nuestros datos para estudiar esta solicitud y los comparta con la aseguradora del seguro de impago, incluida la consulta en ficheros de solvencia.</span></label>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="veraz" name="veraz"><span>Declaramos que la información facilitada es veraz.</span></label>
+<div class="actions" style="margin-top:18px">
+<input class="hp" id="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" id="enviar">Enviar solicitud</button>
+<span class="msg" id="msg" role="status"></span>
+</div>
+</section>
+
+<div class="nav" id="nav">
+<button type="button" class="ghost" id="prev">← Anterior</button>
+<button type="button" id="next">Siguiente →</button>
+<span class="msg" id="navMsg" role="status"></span>
+<button type="button" class="link" id="reset">Borrar y empezar de nuevo</button>
+</div>
+
+<section class="card hide" id="gracias">
+<h2>¡Solicitud enviada!</h2>
+<p>Gracias. Hemos recibido vuestra solicitud y os contactaremos lo antes posible.</p>
+<p class="hint" id="graciasVisita">Os escribiremos para concertar la visita. La documentación nos la podéis enviar después.</p>
+<div class="actions"><button type="button" class="ghost" id="otra">Enviar otra solicitud</button></div>
+</section>
+
+<section class="card hide" id="resumen">
+<div class="aviso">⚠ <b>Modo de prueba: esta solicitud NO se ha enviado.</b> El cuestionario aún no está conectado a la hoja de Google, así que no se ha guardado nada. Debajo está cómo os llegaría.</div>
+<h2>Resumen de la solicitud</h2>
+<p class="hint">Así recibiría Espetany la solicitud.</p>
+<pre id="out"></pre>
+<div class="actions"><button type="button" id="copy">Copiar resumen</button><button type="button" class="ghost" id="editar">Seguir editando</button><span class="msg" id="cmsg" role="status"></span></div>
+</section>
+</form>
+
+<aside id="asideW">
+<div class="docs">
+<div id="asideDocs">
+<h2 id="docsTitle">Lo que vas a necesitar</h2>
+<p class="sub">Según los requisitos del seguro de impago. Se podrá pedir información adicional si es necesario.</p>
+<div id="lista"></div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Dirección de la hoja de Google (Apps Script). Vacío = modo prueba: no envía nada.
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwWJp42S7iBmM6VyWB4KJscjQp4jX61rxkwom8K_GtKJh15E4k61g2oBeepFX01v9fj/exec';
+const MAX_MB_ARCHIVO=5;
+const MAXT=6; // máximo de titulares / menores
+// Viviendas de respaldo. Con ENDPOINT, la lista real se lee de la pestaña "Viviendas" de la hoja.
+let VIVIENDAS=[
+{id:'calle-nueva',nombre:'Calle Nueva',renta:1200},
+{id:'conde-ferreria',nombre:'Conde de Ferrería',renta:1350}
+];
+const EN={"Solicitud de alquiler": "Rental application", "Cuéntanos quién eres y quién vivirá en la vivienda. A la derecha verás, en todo momento, la documentación que necesitarás según tu situación. Tardarás unos 5 minutos.": "Tell us who you are and who will live in the home. On the right you will always see the documents you will need for your situation. It takes about 5 minutes.", "Borrador de Grupo Espetany · los datos no se envían todavía": "Grupo Espetany draft · data is not sent yet", "1. Tus datos": "1. Your details", "Titular principal del contrato. Si sois varios titulares, indícalo en la nota final.": "Main tenant on the contract. If there will be several tenants, say so in the final note.", "Nombre y apellidos": "Full name", "Email": "Email", "Teléfono": "Phone", "Nacionalidad": "Nationality", "Fecha de nacimiento": "Date of birth", "Documento de identidad": "ID document", "DNI": "DNI (Spanish ID)", "preferente": "preferred", "NIE / TIE": "NIE / TIE", "Pasaporte": "Passport", "Número de documento": "Document number", "¿Tienes NIE o está en trámite?": "Do you have an NIE or is it in progress?", "Elige": "Choose", "Tengo NIE pero no lo he indicado": "I have an NIE but didn't enter it", "En trámite (tengo cita)": "In progress (I have an appointment)", "No tengo ni lo he solicitado": "I don't have one and haven't applied", "2. ¿Cómo quieres continuar?": "2. How would you like to proceed?", "La documentación nunca es obligatoria para enviar este cuestionario.": "Documents are never required to submit this form.", "Visitar primero y enviar la documentación después": "Visit first and send documents afterwards", "Enviar la documentación ya, antes de la visita": "Send documents now, before the visit", "Sin problema. Para poder enseñarte la vivienda necesitamos conocer bien tu situación laboral y tus ingresos: rellénalos con detalle en el apartado 4.": "No problem. To show you the home we need a clear picture of your job and income: please fill them in carefully in section 4.", "¿Qué días te vienen mejor?": "Which days suit you best?", "Entre semana": "Weekdays", "Sábados": "Saturdays", "Cualquier día": "Any day", "Franja horaria": "Time of day", "Mañana": "Morning", "Mediodía": "Midday", "Tarde": "Afternoon / evening", "Indiferente": "No preference", "¿Quién vendrá a la visita?": "Who will come to the viewing?", "Solo yo": "Just me", "Todos los futuros ocupantes": "All future occupants", "Alguien en mi nombre": "Someone on my behalf", "Prefiero videollamada": "I'd prefer a video call", "3. La vivienda y quién vivirá en ella": "3. The home and who will live there", "Vivienda que te interesa": "Property you're interested in", "(referencia o dirección)": "(reference or address)", "Renta mensual de la vivienda (€)": "Monthly rent (€)", "Fecha de entrada deseada": "Preferred move-in date", "Tiempo que prevés quedarte": "How long you plan to stay", "Menos de 1 año (temporal)": "Less than 1 year (temporary)", "1 a 3 años": "1 to 3 years", "Más de 3 años": "More than 3 years", "Indefinido / vivienda habitual a largo plazo": "Indefinitely / long-term main home", "Adultos": "Adults", "Menores": "Children", "Relación entre los ocupantes": "Relationship between occupants", "Vivo solo/a": "I live alone", "Pareja": "Couple", "Familia": "Family", "Compañeros de piso": "Flatmates", "Otra": "Other", "Mascotas": "Pets", "No": "No", "Perro": "Dog", "Gato": "Cat", "¿Alguien fuma en la vivienda?": "Will anyone smoke in the home?", "Sí": "Yes", "Motivo del cambio de vivienda": "Reason for moving", "Traslado por trabajo": "Job relocation", "Llego a España / a la ciudad": "Moving to Spain / to the city", "Busco más espacio": "I need more space", "Independizarme": "Moving out on my own", "Fin de mi contrato actual": "My current lease is ending", "Otro": "Other", "Vivienda actual": "Current home", "De alquiler": "Renting", "En propiedad": "I own it", "Con familia": "With family", "Fuera de España": "Outside Spain", "4. Situación laboral e ingresos": "4. Employment and income", "Elige la que mejor te describe. La lista de documentos cambia al momento.": "Choose the one that best describes you. The document list updates instantly.", "Contrato indefinido": "Permanent contract", "Contrato temporal": "Fixed-term contract", "Funcionario/a": "Civil servant", "Autónomo/a": "Self-employed", "Empresa como inquilina": "Company as tenant", "Pensionista / jubilado/a": "Pensioner / retired", "Prestación o ayuda pública": "Benefits or public aid", "Estudiante": "Student", "Ahorros, inversiones o rentas": "Savings, investments or rental income", "Cuanto más concreto seas, antes podremos valorar tu solicitud.": "The more specific you are, the sooner we can assess your application.", "Sector *": "Industry *", "Hostelería y restauración": "Hospitality and restaurants", "Comercio y retail": "Retail and trade", "Sanidad": "Healthcare", "Educación": "Education", "Tecnología e informática": "Technology and IT", "Construcción y reformas": "Construction and renovation", "Industria": "Manufacturing", "Transporte y logística": "Transport and logistics", "Administración pública": "Public administration", "Banca, finanzas y seguros": "Banking, finance and insurance", "Inmobiliario": "Real estate", "Consultoría y servicios profesionales": "Consulting and professional services", "Marketing, medios y comunicación": "Marketing, media and communications", "Limpieza, seguridad y servicios": "Cleaning, security and services", "Turismo y ocio": "Tourism and leisure", "Agricultura": "Agriculture", "Puesto exacto *": "Exact job title *", "Categoría o nivel": "Grade or level", "Dirección / gerencia": "Director / management", "Mando intermedio / responsable": "Middle manager / team lead", "Técnico / especialista": "Technician / specialist", "Personal cualificado": "Skilled staff", "Auxiliar / ayudante": "Assistant / helper", "Prácticas o becario": "Intern / trainee", "Empresa": "Company", "CIF": "Company tax ID (CIF)", "Actividad o web de la empresa": "Company's business or website", "Desde cuándo trabajas ahí": "Working there since", "Jornada": "Working hours", "Completa": "Full-time", "Parcial": "Part-time", "Fijo discontinuo": "Seasonal permanent (fijo discontinuo)", "Modalidad": "Work arrangement", "Presencial": "On-site", "Híbrida": "Hybrid", "Teletrabajo": "Remote", "Ciudad del centro de trabajo": "City of workplace", "La empresa que te paga es…": "The company that pays you is…", "Española": "Spanish", "Extranjera": "Foreign", "País": "Country", "¿Has superado el periodo de prueba?": "Have you passed your probation period?", "No, aún estoy en periodo de prueba": "No, I'm still on probation", "No aplica": "Not applicable", "Acabo de empezar y aún no tengo nómina": "I've just started and don't have a payslip yet", "Fecha de fin del contrato": "Contract end date", "¿Te lo van a renovar o hacer indefinido?": "Will it be renewed or made permanent?", "Sí, previsto": "Yes, planned", "Probablemente": "Probably", "No lo sé": "I don't know", "Tipo de pensión": "Type of pension", "Jubilación": "Retirement", "Viudedad": "Widow's/widower's", "Incapacidad permanente": "Permanent disability", "Quién la paga": "Paid by", "Seguridad Social (INSS)": "Spanish Social Security (INSS)", "Clases pasivas": "Civil service pension (Clases pasivas)", "Organismo de otro país": "A body in another country", "Profesión que tenías": "Your former profession", "(opcional)": "(optional)", "Prestación o ayuda que cobras": "Benefit or aid you receive", "Hasta cuándo la cobras": "Until when you receive it", "Tu profesión habitual": "Your usual profession", "Qué estudias": "What you study", "Centro": "School / university", "Fin previsto de los estudios": "Expected end of studies", "¿Quién paga el alquiler?": "Who will pay the rent?", "Yo, con mi trabajo": "Me, from my job", "Mi familia (avalista)": "My family (guarantor)", "Beca o ayuda": "Scholarship or grant", "Mis ahorros": "My savings", "¿Trabajas además?": "Do you also work?", "Sí, a tiempo parcial": "Yes, part-time", "Sí, a jornada completa": "Yes, full-time", "Ingresos": "Income", "Sueldo neto mensual *": "Net monthly salary *", "Moneda en que cobras": "Currency you are paid in", "Euros (EUR)": "Euros (EUR)", "Dólar estadounidense (USD)": "US dollar (USD)", "Libra esterlina (GBP)": "Pound sterling (GBP)", "Franco suizo (CHF)": "Swiss franc (CHF)", "Peso mexicano (MXN)": "Mexican peso (MXN)", "Peso colombiano (COP)": "Colombian peso (COP)", "Peso argentino (ARS)": "Argentine peso (ARS)", "¿Qué moneda?": "Which currency?", "Pagas al año": "Payments per year", "Variable": "Variable", "Salario bruto anual": "Gross annual salary", "Variable mensual aproximado": "Approx. monthly variable pay", "(comisiones, propinas, horas extra)": "(commissions, tips, overtime)", "Facturación media mensual": "Average monthly turnover", "Equivalente aproximado en € al mes": "Approx. monthly equivalent in €", "Otros ingresos del hogar (€/mes)": "Other household income (€/month)", "(no incluyas al 2.º titular)": "(don't include the 2nd tenant)", "¿Cobras en una cuenta bancaria española?": "Are you paid into a Spanish bank account?", "¿Habrá otro titular en el contrato?": "Will there be another tenant on the contract?", "Segundo titular": "Second tenant", "Relación contigo": "Relationship to you", "Situación laboral": "Employment status", "Pensionista": "Pensioner", "Sin ingresos": "No income", "Puesto y sector": "Job and industry", "Sueldo neto mensual (€)": "Net monthly salary (€)", "¿Tienes otros ingresos o ahorros que quieras aportar?": "Do you have other income or savings you'd like to add?", "(opcional, refuerza la solicitud)": "(optional, strengthens your application)", "Saldo en cuenta": "Bank balance", "Fondo de inversión o ahorro": "Investment or savings fund", "Plan de pensiones privado": "Private pension plan", "Ayudas públicas": "Public aid", "Rentas de alquiler": "Rental income", "5. Garantías e historial": "5. Guarantees and history", "Ayudan a que tu solicitud sea aprobada por el seguro de impago.": "These help your application get approved by the rent default insurance.", "¿Puedes aportar avalista?": "Can you provide a guarantor?", "¿Aceptarías garantía adicional si el seguro la pide?": "Would you accept an extra guarantee if the insurer asks for one?", "Depende del importe": "Depends on the amount", "¿Puedes aportar referencia de tu casero actual?": "Can you provide a reference from your current landlord?", "¿Has tenido algún impago de alquiler o estás en un fichero de morosidad?": "Have you ever missed rent payments or are you on a debtors' register?", "Sí (explícalo en la nota)": "Yes (explain in the note)", "¿Cuánto llevas en tu vivienda actual?": "How long have you lived in your current home?", "Menos de 1 año": "Less than 1 year", "Situación laboral del avalista": "Guarantor's employment status", "Ahorros o rentas": "Savings or rental income", "6. Nota": "6. Note", "¿Algo que debamos saber de tu situación?": "Anything we should know about your situation?", "Por ejemplo: vienes trasladado por tu empresa, sois varios titulares, buscas colegio cerca, teletrabajas, ingresos variables…": "For example: your company is relocating you, there are several tenants, you need a school nearby, you work remotely, your income varies…", "7. Documentación": "7. Documents", "No tienes que subir nada ahora. Esta es la documentación que te pediremos después de la visita si quieres seguir adelante.": "You don't need to upload anything now. These are the documents we'll ask for after the viewing if you want to go ahead.", "Sube lo que tengas en PDF o foto legible. Ninguno es obligatorio: puedes completar el resto más adelante.": "Upload what you have as a PDF or clear photo. None are required: you can complete the rest later.", "En este borrador los archivos no se guardan.": "Files are not saved in this draft.", "8. Consentimiento y envío": "8. Consent and submission", "Acepto que Grupo Espetany trate mis datos para estudiar esta solicitud y los comparta con la aseguradora del seguro de impago, incluida la consulta en ficheros de solvencia.": "I agree that Grupo Espetany may process my data to assess this application and share it with the rent default insurer, including checks on credit registers.", "Declaro que la información facilitada es veraz.": "I declare that the information provided is true.", "Revisar solicitud": "Review application", "Resumen de la solicitud": "Application summary", "Así recibiría Espetany la solicitud.": "This is how Espetany will receive your application (in Spanish, for our team).", "Copiar resumen": "Copy summary", "Seguir editando": "Keep editing", "Copiado": "Copied", "No se pudo copiar; selecciona el texto": "Couldn't copy; please select the text", "Lo que te pediremos tras la visita": "What we'll ask for after the viewing", "Lo que vas a necesitar": "What you'll need", "Según los requisitos del seguro de impago. Se podrá pedir información adicional si es necesario.": "Based on the rent default insurer's requirements. Additional information may be requested if needed.", "Identidad (en todos los casos)": "Identity (in all cases)", "Del solicitante, en vigor": "Applicant's, valid", "Tasa de esfuerzo (renta ÷ ingresos)": "Rent-to-income ratio (rent ÷ income)", "Indica renta e ingresos": "Enter rent and income", "Los seguros de impago suelen pedir que la renta no supere el 30–40 % de los ingresos netos.": "Rent default insurers usually require rent to be no more than 30–40% of net income.", "Muy buena solvencia": "Very good affordability", "Aceptable para el seguro": "Acceptable for the insurer", "Alta: probablemente pida avalista o garantía": "High: a guarantor or extra guarantee will likely be needed", "p. ej. jefe de cocina, camarera, enfermero de UCI": "e.g. head chef, waitress, ICU nurse", "p. ej. cadena de restaurantes, hospital…": "e.g. restaurant chain, hospital…", "p. ej. paro, IMV, incapacidad temporal": "e.g. unemployment benefit, IMV, sick leave", "p. ej. Máster en Arquitectura": "e.g. Master's in Architecture", "p. ej. pareja": "e.g. partner", "p. ej. camarero, hostelería": "e.g. waiter, hospitality", "DNI por ambas caras": "DNI, both sides", "NIE / TIE por ambas caras": "NIE / TIE, both sides", "Pasaporte (página de datos)": "Passport (photo page)", "Última nómina": "Latest payslip", "Informe de vida laboral": "Employment history report (vida laboral)", "Actualizado, de la Seguridad Social": "Up to date, from Social Security", "Modelo 130 del último trimestre (IRPF)": "Form 130 for the last quarter (income tax)", "Modelo 303 del último trimestre (IVA)": "Form 303 for the last quarter (VAT)", "Modelo 131 si tributas por módulos. Si la tienes, añade también tu última Renta (Modelo 100)": "Form 131 if you're taxed under the módulos scheme. If you have it, also add your latest annual tax return (Form 100)", "Modelo 200 del último año (Impuesto de Sociedades)": "Form 200 for the last year (corporate tax)", "Las sociedades no presentan IRPF: este es su equivalente": "Companies don't file income tax: this is the equivalent", "Estatutos o escritura de constitución": "Articles of association or deed of incorporation", "DNI/NIE del administrador o apoderado": "DNI/NIE of the director or authorised representative", "Por ambas caras": "Both sides", "Certificado de la Administración que reconoce la pensión": "Official certificate confirming the pension", "Justificante bancario": "Bank statement", "Seguridad Social, INSS u organismo pagador": "Social Security, INSS or paying body", "Donde se vea el cobro de la pensión": "Showing the pension payment", "Certificado del organismo que concede la prestación o ayuda": "Certificate from the body granting the benefit or aid", "Último justificante de cobro": "Latest proof of payment", "SEPE, Ayuntamiento, Comunidad…": "SEPE, city council, regional government…", "Matrícula del curso o carnet de estudiante en vigor": "Course enrolment or valid student card", "Demostración de ingresos propios o de un avalista": "Proof of your own income or a guarantor's", "Si no tienes ingresos, añade un avalista en el apartado 5": "If you have no income, add a guarantor in section 5", "Marca en el apartado 4 de dónde vienen tus ingresos": "Tick in section 4 where your income comes from", "Cuenta, fondos, alquileres…": "Account, funds, rentals…", "Contrato de trabajo indefinido donde figure el salario": "Permanent employment contract showing the salary", "Aún no tienes nómina: el contrato debe ser indefinido": "No payslip yet: the contract must be permanent", "Demostración de ingresos": "Proof of income", "Justificantes bancarios de los últimos 3 meses": "Bank statements for the last 3 months", "Contrato, certificado de la empresa o declaración fiscal": "Contract, employer's certificate or tax return", "Donde se vean los ingresos recibidos": "Showing the income received", "Ingresos en el exterior": "Income from abroad", "Avalista": "Guarantor", "Recomendable": "Recommended", "NIE o resguardo de la cita": "NIE or appointment receipt", "Preferimos DNI o NIE para firmar el contrato": "We prefer a DNI or NIE to sign the contract", "DNI/NIE del avalista": "Guarantor's DNI/NIE", "Justificante de ahorros o rentas": "Proof of savings or rental income", "Según el tipo: certificado bancario, de tenencia o contratos de alquiler": "Depending on type: bank certificate, holdings certificate or rental contracts", "Certificado bancario con movimientos de los últimos 3 meses": "Bank certificate with transactions for the last 3 months", "Certificado de tenencia": "Holdings certificate", "Justificante de saldo de los últimos 3 meses": "Proof of balance for the last 3 months", "Certificado del fondo de pensiones": "Pension fund certificate", "Justificante bancario del fondo": "Bank statement for the fund", "Certificado del organismo que concede la ayuda": "Certificate from the body granting the aid", "Último justificante de cobro de la ayuda": "Latest proof of aid payment", "Contratos de arrendamiento de tus inmuebles": "Lease contracts for your properties", "Últimos justificantes de pago de esos alquileres": "Latest proof of rent received for those properties", "Saldo en cuenta bancaria": "Bank balance", "Fondo de pensiones privado": "Private pension fund", "Ayudas": "Public aid", "Actividad o profesión *": "Business or profession *", "Nombre comercial (si tienes)": "Trading name (if any)", "Web o descripción de tu actividad": "Website or description of your business", "Fecha de alta como autónomo": "Registered as self-employed since", "Tus clientes son principalmente…": "Your clients are mainly…", "Rendimiento neto mensual *": "Net monthly earnings *", "Facturación anual": "Annual turnover", "Persona que vivirá y su puesto *": "Person who will live there and their role *", "Razón social": "Company name", "Fecha de constitución": "Date of incorporation", "La sociedad es…": "The company is…", "Ingresos netos mensuales de la sociedad *": "Company's net monthly income *", "Importe neto mensual de la pensión *": "Net monthly pension *", "Importe neto mensual que cobras *": "Net monthly amount you receive *", "Ingresos netos mensuales": "Net monthly income", "Ingresos netos mensuales *": "Net monthly income *", "Falta completar: ": "Still to complete: ", "tus datos (apartado 1)": "your details (section 1)", "trabajo e ingresos (apartado 4)": "job and income (section 4)", "las casillas de consentimiento": "the consent boxes", "Otros ingresos: ": "Other income: ", " del avalista": " (guarantor)", "cobro en ": "paid in ", "otra moneda": "another currency", "Ver en español": "Ver en español", "Ver en inglés": "Ver en inglés", "Vivienda a la que te postulas *": "Property you're applying for *", "Otra / aún no lo sé": "Other / not sure yet", "Calle Nueva · 1.200 €/mes": "Calle Nueva · €1,200/month", "Conde de Ferrería · 1.350 €/mes": "Conde de Ferrería · €1,350/month", "la vivienda (apartado 3)": "the property (section 3)", "Viviendas de ejemplo": "Sample properties", "Español": "Español", "English": "English", "Enviar solicitud": "Submit application", "¡Solicitud enviada!": "Application sent!", "Gracias. Hemos recibido tu solicitud y te contactaremos lo antes posible.": "Thank you. We've received your application and will contact you as soon as possible.", "Te escribiremos para concertar la visita. La documentación nos la puedes enviar después.": "We'll get in touch to arrange the viewing. You can send us the documents afterwards.", "Hay un archivo de más de 10 MB. Redúcelo o envíalo después.": "One file is larger than 10 MB. Please reduce it or send it later.", "Enviando…": "Sending…", "No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.": "Couldn't send. Please check your connection and try again.", "Nombre y apellidos del adulto 2": "Full name of adult 2", "Nombre y apellidos del adulto 3": "Full name of adult 3", "Nombre y apellidos del adulto 4": "Full name of adult 4", "Nombre y apellidos del adulto 5": "Full name of adult 5", "Nombre y apellidos del adulto 6": "Full name of adult 6", "Edad del menor 1": "Age of child 1", "Edad del menor 2": "Age of child 2", "Edad del menor 3": "Age of child 3", "Edad del menor 4": "Age of child 4", "Edad del menor 5": "Age of child 5", "Edad del menor 6": "Age of child 6", "1 año": "1 year", "2 años": "2 years", "3 años": "3 years", "4 años": "4 years", "5 años": "5 years", "6 años": "6 years", "7 años": "7 years", "8 años": "8 years", "9 años": "9 years", "10 años": "10 years", "11 años": "11 years", "12 años": "12 years", "13 años": "13 years", "14 años": "14 years", "15 años": "15 years", "16 años": "16 years", "17 años": "17 years", "Contrato de trabajo": "Employment contract", "Modelo 131 si tributas por módulos": "Form 131 if you're taxed under the módulos scheme", "NIF de la empresa": "Company tax ID card (NIF)", "Certificado de pensión": "Pension certificate", "Certificado bancario de la prestación": "Bank certificate of the pension payment", "Justificante de ingresos": "Proof of income", "Certificado del SEPE u organismo que paga la prestación o ayuda": "Certificate from SEPE or the body paying the benefit or aid", "Matrícula del curso": "Course enrolment", "Carnet de estudiante": "Student card", "Tuyos o de quien pague el alquiler": "Yours or from whoever pays the rent", "Certificado bancario, de tenencia o contratos de alquiler": "Bank certificate, holdings certificate or rental contracts", "No se pide documentación de ingresos": "No income documents required", "Te recomendamos aportar un avalista (apartado 5)": "We recommend adding a guarantor (section 5)", "Contrato, nóminas o certificado de la empresa. Hasta 3 archivos": "Contract, payslips or employer's certificate. Up to 3 files", "Extractos bancarios de los últimos 3 meses": "Bank statements for the last 3 months", "Donde se vean los ingresos recibidos. Hasta 3 archivos": "Showing the income received. Up to 3 files", "Ingresos en el extranjero": "Income from abroad", "CIF / NIF de la empresa *": "Company tax ID (CIF/NIF) *", "Nombre y apellidos del administrador *": "Director's full name *", "Documento del administrador": "Director's ID document", "Número de documento del administrador": "Director's document number", "Persona que vivirá en la vivienda y su puesto": "Person who will live there and their role", "Sin ingresos propios no se pide documentación de ingresos, pero la aprobación del seguro será más fácil con un avalista o con los ingresos de otro titular.": "With no income of your own no income documents are required, but insurer approval is easier with a guarantor or another tenant's income.", "Sube lo que tengas en PDF, JPG o PNG, de 5 MB como máximo cada uno. Ninguno es obligatorio: puedes completar el resto más adelante.": "Upload what you have as PDF, JPG or PNG, up to 5 MB each. None are required: you can complete the rest later.", "Hay un archivo de más de 5 MB. Redúcelo o envíalo después.": "One file is larger than 5 MB. Please reduce it or send it later.", "Solo se admiten archivos PDF, JPG o PNG.": "Only PDF, JPG or PNG files are accepted.", "País de origen de los ingresos": "Country the income comes from", "1. ¿Cómo quieres continuar?": "1. How would you like to proceed?", "2. Tus datos": "2. Your details", "Nombre y apellidos *": "Full name *", "Teléfono *": "Phone *", "*": "*", "Número de documento *": "Document number *", "¿Qué documento de identidad tienes?": "Which ID document do you have?", "Para la visita solo necesitamos lo básico. El número de documento y el resto de datos te los pediremos después, si quieres seguir adelante.": "For the viewing we only need the basics. We'll ask for your document number and other details later, if you want to go ahead.", "tus datos (apartado 2)": "your details (section 2)", "Cuéntanos quién vivirá en la vivienda. A la derecha verás, en todo momento, la documentación que necesitaréis según vuestra situación. Tardaréis unos 5 minutos.": "Tell us who will live in the home. On the right you'll always see the documents you'll need for your situation. It takes about 5 minutes.", "Sin problema. Para la visita solo necesitamos lo básico, pero rellena con detalle la situación laboral y los ingresos de cada titular.": "No problem. For the viewing we only need the basics, but please fill in each tenant's job and income in detail.", "¿Qué días os vienen mejor?": "Which days suit you best?", "Solo una persona": "Just one person", "Alguien en nuestro nombre": "Someone on our behalf", "2. La vivienda": "2. The property", "Vivienda a la que os postuláis *": "Property you're applying for *", "Renta mensual (€)": "Monthly rent (€)", "Tiempo que prevéis quedaros": "How long you plan to stay", "¿Quién alquila?": "Who is renting?", "Particulares": "Individuals", "Una empresa para sus trabajadores": "A company for its employees", "Adultos que vivirán": "Adults who will live there", "Menores que vivirán": "Children who will live there", "Todos los adultos serán titulares del contrato, tengan ingresos o no. Cada uno tendrá su ficha más abajo.": "All adults will be tenants on the contract, whether or not they have income. Each one has their own section below.", "Contacto para esta solicitud": "Contact for this application", "Teléfono de contacto *": "Contact phone *", "Email de contacto": "Contact email", "Datos de la empresa": "Company details", "Nombre de la empresa *": "Company name *", "Actividad o web": "Business or website", "Ingresos netos mensuales de la empresa (€) *": "Company's net monthly income (€) *", "La persona que rellena el cuestionario.": "The person filling in this form.", "Relación con el titular 1": "Relationship to tenant 1", "Amigo/a o compañero/a de piso": "Friend or flatmate", "Compañero/a de trabajo": "Work colleague", "¿Qué documento de identidad tiene?": "Which ID document do they have?", "¿Tiene NIE o está en trámite?": "Do they have an NIE or is it in progress?", "Tiene NIE": "Has an NIE", "En trámite (tiene cita)": "In progress (has appointment)", "No tiene ni lo ha solicitado": "Doesn't have one and hasn't applied", "Dónde vive ahora": "Where they live now", "¿Dónde vive actualmente?": "Where do they currently live?", "En una vivienda propia": "In a home they own", "Con su familia": "With their family", "En una habitación o piso compartido": "In a room or shared flat", "¿Cuánto tiempo lleva allí?": "How long have they lived there?", "Llega a España / a la ciudad": "Moving to Spain / to the city", "Busca más espacio": "Needs more space", "Independizarse": "Moving out on their own", "Fin de su contrato actual": "Current lease is ending", "Irse a vivir en pareja": "Moving in with a partner", "Situación laboral e ingresos": "Employment and income", "¿Otros ingresos o ahorros que quiera aportar?": "Other income or savings to add?", "¿Aporta avalista?": "Will they provide a guarantor?", "Nombre y apellidos del avalista *": "Guarantor's full name *", "Relación con el titular": "Relationship to the tenant", "Padre / madre": "Father / mother", "Otro familiar": "Other relative", "Otra persona": "Another person", "Teléfono del avalista": "Guarantor's phone", "Situación laboral e ingresos del avalista": "Guarantor's employment and income", "Desde cuándo trabaja ahí": "Working there since", "La empresa que le paga es…": "The company that pays them is…", "¿Ha superado el periodo de prueba?": "Have you passed the probation period?", "No, aún en periodo de prueba": "No, still on probation", "Acaba de empezar y aún no tiene nómina": "Has just started and has no payslip yet", "¿Se lo van a renovar o hacer indefinido?": "Will it be renewed or made permanent?", "Prestación o ayuda que cobra": "Benefit or aid received", "Hasta cuándo la cobra": "Received until", "Profesión habitual": "Usual profession", "Qué estudia": "What they study", "Sin ingresos propios no se pide documentación de ingresos. La aprobación del seguro será más fácil si esta persona aporta un avalista.": "With no income of their own no income documents are required. Insurer approval will be easier if this person provides a guarantor.", "Moneda en que cobra": "Currency they are paid in", "Nombre comercial (si tiene)": "Trading name (if any)", "Web o descripción de la actividad": "Website or description of the business", "Sus clientes son principalmente…": "Their clients are mainly…", "Importe neto mensual que cobra *": "Net monthly amount received *", "Garantías e historial": "Guarantees and history", "¿Aceptaríais una garantía adicional si el seguro la pide?": "Would you accept an extra guarantee if the insurer asks for one?", "¿Podéis aportar referencia del casero actual?": "Can you provide a reference from your current landlord?", "¿Alguno ha tenido impagos de alquiler o está en un fichero de morosidad?": "Has anyone missed rent payments or is anyone on a debtors' register?", "Sí (explicadlo en la nota)": "Yes (explain in the note)", "Nota": "Note", "¿Algo que debamos saber de vuestra situación?": "Anything we should know about your situation?", "Por ejemplo: venís trasladados por la empresa, buscáis colegio cerca, teletrabajáis, ingresos variables…": "For example: your company is relocating you, you need a school nearby, you work remotely, your income varies…", "Documentación": "Documents", "Consentimiento y envío": "Consent and submission", "Aceptamos que Grupo Espetany trate nuestros datos para estudiar esta solicitud y los comparta con la aseguradora del seguro de impago, incluida la consulta en ficheros de solvencia.": "We agree that Grupo Espetany may process our data to assess this application and share it with the rent default insurer, including checks on credit registers.", "Declaramos que la información facilitada es veraz.": "We declare that the information provided is true.", "Gracias. Hemos recibido vuestra solicitud y os contactaremos lo antes posible.": "Thank you. We've received your application and will contact you as soon as possible.", "Os escribiremos para concertar la visita. La documentación nos la podéis enviar después.": "We'll get in touch to arrange the viewing. You can send us the documents afterwards.", "Tasa de esfuerzo (renta ÷ ingresos de todos los titulares)": "Rent-to-income ratio (rent ÷ all tenants' income)", "No tenéis que subir nada ahora. Esta es la documentación que os pediremos después de la visita si queréis seguir adelante.": "You don't need to upload anything now. These are the documents we'll ask for after the viewing if you want to go ahead.", "Subid lo que tengáis en PDF, JPG o PNG, de 5 MB como máximo cada uno. Ninguno es obligatorio: podéis completar el resto más adelante.": "Upload what you have as PDF, JPG or PNG, up to 5 MB each. None are required: you can complete the rest later.", "Lo que os pediremos tras la visita": "What we'll ask for after the viewing", "Lo que vais a necesitar": "What you'll need", "En vigor": "Valid", "DNI/NIE del administrador": "Director's DNI/NIE", "Recomendado: NIE o resguardo de la cita": "Recommended: NIE or appointment receipt", "la vivienda (apartado 2)": "the property (section 2)", "los datos de la empresa": "the company details", "la ficha del titular 1": "tenant 1's section", "la ficha del ocupante 1": "occupant 1's section", "la ficha del titular 2": "tenant 2's section", "la ficha del ocupante 2": "occupant 2's section", "la ficha del titular 3": "tenant 3's section", "la ficha del ocupante 3": "occupant 3's section", "la ficha del titular 4": "tenant 4's section", "la ficha del ocupante 4": "occupant 4's section", "la ficha del titular 5": "tenant 5's section", "la ficha del ocupante 5": "occupant 5's section", "la ficha del titular 6": "tenant 6's section", "la ficha del ocupante 6": "occupant 6's section", "2. La visita": "2. The viewing", "3. La vivienda": "3. The property", "Para la visita solo necesitamos lo básico, pero rellenad con detalle la situación laboral y los ingresos de cada titular.": "For the viewing we only need the basics, but please fill in each tenant's job and income in detail.", "Primera fecha en que podríais venir": "Earliest date you could come", "Persona de contacto": "Contact person", "Número de documento del administrador *": "Director's document number *", "Garantías": "Guarantees", "Si el seguro de impago no aprueba la solicitud o pide un avalista que no tenéis, ¿aceptaríais otra garantía?": "If the rent default insurer doesn't approve the application or asks for a guarantor you don't have, would you accept another guarantee?", "Por ejemplo, una garantía retornable de 3 meses de renta que ofrece el seguro. Se devuelve cuando acreditáis estabilidad laboral presentando la documentación.": "For example, a refundable guarantee of 3 months' rent offered by the insurer. It's returned once you prove job stability by submitting your documents.", "Garantía adicional": "Additional guarantee", "Ingresos de los titulares frente a la renta": "Tenants' income compared with the rent", "Para el seguro de impago, los ingresos netos de los titulares deben ser al menos el doble de la renta.": "For the rent default insurer, the tenants' net income must be at least twice the rent.", "No llega al doble: haría falta avalista u otra garantía": "Below twice the rent: a guarantor or another guarantee would be needed", "No tenéis que subir nada ahora. Esta es la documentación que os pediremos después de la visita si queréis seguir adelante:": "You don't need to upload anything now. These are the documents we'll ask for after the viewing if you want to go ahead:", "Sector": "Industry", "Empresa (opcional)": "Company (optional)", "Nombre comercial (opcional)": "Trading name (optional)", "Teléfono (opcional)": "Phone (optional)", "Email (opcional)": "Email (optional)", "Neto mensual": "Net monthly", "Bruto anual": "Gross annual", "Salario bruto anual *": "Gross annual salary *", "Equivalente aproximado en € netos al mes": "Approx. net monthly equivalent in €", "Teléfono del avalista *": "Guarantor's phone *", "Nuevo trabajo en la zona": "New job in the area", "Busca trabajo en la zona": "Looking for work in the area", "De otro país de la UE": "Another EU country", "De fuera de la UE": "Non-EU country", "¿De qué país?": "Which country?", "¿Tiene NIE en vigor?": "Valid NIE?", "Sí, en vigor": "Yes, valid", "Caducado o en renovación": "Expired or being renewed", "No tiene": "No", "Email *": "Email *", "Para personas de fuera de la UE el NIE en vigor es obligatorio. Sin él, solo podría optar aportando una garantía retornable de 3 meses de renta.": "For non-EU citizens a valid NIE is mandatory. Without it, the only option would be a refundable guarantee of 3 months' rent.", "¿Ha estado antes en Málaga?": "Have you been to Málaga before?", "Ya vive en Málaga": "Already lives in Málaga", "Sí, ha vivido aquí antes": "Yes, has lived here before", "Sí, de vacaciones o de visita": "Yes, on holiday or visiting", "No, nunca": "No, never", "¿Por qué quiere vivir en Málaga?": "Why do you want to live in Málaga?", "p. ej. trabajo, estudios, familia, calidad de vida": "e.g. work, studies, family, quality of life", "¿Tiene contrato de trabajo y cobra con nómina?": "Do you have an employment contract and get paid with a payslip?", "No, aún no": "Not yet", "Últimas 3 nóminas": "Last 3 payslips", "Lleva poco tiempo: sirve para comprobar el periodo de prueba": "Recently hired: used to check the probation period", "Justificantes bancarios del cobro de cada nómina": "Bank statements showing each salary payment", "Junto con las nóminas": "Together with the payslips", "En vigor. Obligatorio para personas de fuera de la UE": "Valid. Mandatory for non-EU citizens", "Condiciones de esta vivienda:": "Conditions of this property:", "He leído el anuncio y las condiciones del alquiler *": "I have read the listing and the rental conditions *", "Alquiler de larga duración (vivienda habitual)": "Long-term rental (main residence)", "Alquiler de temporada": "Seasonal rental", "Esta vivienda es de larga duración: no está pensada para estancias de menos de un año.": "This is a long-term rental: it is not intended for stays of less than a year.", "Justificante bancario del cobro de la nómina": "Bank statement showing the salary payment", "Junto con la nómina": "Together with the payslip", "¿Cómo es su NIE?": "What kind of NIE?", "Tarjeta (TIE o NIE)": "Card (TIE or NIE)", "Documento provisional (una sola hoja)": "Provisional document (single sheet)", "DNI – parte delantera": "DNI – front", "DNI – parte trasera": "DNI – back", "NIE / TIE – parte delantera": "NIE / TIE – front", "NIE / TIE – parte trasera": "NIE / TIE – back", "NIE – parte delantera": "NIE – front", "NIE – parte trasera": "NIE – back", "NIE provisional": "Provisional NIE", "Con un solo archivo es suficiente": "One file is enough", "Pasaporte – página de datos": "Passport – data page", "DNI/NIE del avalista – parte delantera": "Guarantor's DNI/NIE – front", "DNI/NIE del avalista – parte trasera": "Guarantor's DNI/NIE – back", "Si es un NIE provisional, basta con este": "If it is a provisional NIE, this one is enough", "DNI/NIE del administrador – parte delantera": "Administrator's DNI/NIE – front", "DNI/NIE del administrador – parte trasera": "Administrator's DNI/NIE – back", "Requisito para alquilar:": "Rental requirement:", "los ingresos netos de las personas que firman el contrato deben ser al menos": "the net income of the people signing the lease must be at least", "el doble de la renta": "twice the rent", "(por ejemplo, para 1.350 €/mes, 2.700 €/mes entre todos).": "(for example, for €1,350/month, €2,700/month combined).", "Requisito: los ingresos netos de los titulares deben ser al menos el doble de la renta.": "Requirement: the tenants' net income must be at least twice the rent.", "1. La vivienda": "1. The property", "3. La visita": "3. The viewing", "la vivienda (apartado 1)": "the property (section 1)", "La vivienda": "The property", "¿Cómo quieres continuar?": "How would you like to proceed?", "La visita": "The viewing", "la vivienda": "the property", "Cómo seguir y visita": "Next steps and viewing", "Quién vivirá": "Who will live there", "Documentación y nota": "Documents and notes", "← Anterior": "← Back", "Siguiente →": "Next →", "Borrar y empezar de nuevo": "Clear and start again", "¿Seguro? Pulsa otra vez para borrarlo todo": "Sure? Click again to clear everything", "Enviar otra solicitud": "Send another application", "Son 5 pasos cortos y tardaréis unos 5 minutos. Lo que vayáis escribiendo se guarda en este dispositivo hasta que enviéis la solicitud.": "There are 5 short steps and it takes about 5 minutes. What you type is saved on this device until you submit the application.", "¿Cómo nos habéis conocido? (opcional)": "How did you hear about us? (optional)", "Redes sociales": "Social media", "Recomendación": "Recommendation", "Web de Espetany": "Espetany website", "Ha estado en Málaga": "Has been to Málaga", "Todos los adultos serán titulares del contrato, tengan ingresos o no. Cada uno tendrá su ficha en el paso 3.": "All adults will be tenants on the contract, whether or not they have income. Each one will have their own section in step 3.", "Pareja / matrimonio": "Partner / spouse", "Modo de prueba: esta solicitud NO se ha enviado.": "Test mode: this application has NOT been sent.", "El cuestionario aún no está conectado a la hoja de Google, así que no se ha guardado nada. Debajo está cómo os llegaría.": "The form is not connected to the Google sheet yet, so nothing has been saved. Below is how it would arrive.", "Requisitos:": "Requirements:", "Los ingresos netos de los titulares deben ser al menos 2,5 veces la renta.": "The tenants' net income must be at least 2.5 times the rent.", "A la firma se paga el primer mes de renta más 1 mes de fianza.": "On signing, the first month's rent plus a 1-month deposit is paid.", "La duración mínima del contrato es de 1 año.": "The minimum lease term is 1 year.", "Es obligatorio cambiar los suministros (luz, agua, gas…) a nombre del inquilino.": "Utilities (electricity, water, gas…) must be transferred to the tenant's name.", "Se rellena al elegir la vivienda": "Filled in when you choose the property", "(no es obligatoria, pero sí recomendable)": "(not required, but recommended)", "Profesión *": "Profession *", "Equivalente en € netos al mes (automático)": "Equivalent in net € per month (automatic)", "Equivalente aproximado en € netos al mes *": "Approx. net monthly equivalent in € *", "cómo queréis continuar": "how you'd like to proceed", "las garantías": "the guarantees", "Dólar canadiense (CAD)": "Canadian dollar (CAD)", "Dólar australiano (AUD)": "Australian dollar (AUD)", "Corona sueca (SEK)": "Swedish krona (SEK)", "Corona noruega (NOK)": "Norwegian krone (NOK)", "Corona danesa (DKK)": "Danish krone (DKK)", "Esloti polaco (PLN)": "Polish zloty (PLN)", "Leu rumano (RON)": "Romanian leu (RON)", "Grivna ucraniana (UAH)": "Ukrainian hryvnia (UAH)", "Rublo ruso (RUB)": "Russian rouble (RUB)", "Dírham marroquí (MAD)": "Moroccan dirham (MAD)", "Peso chileno (CLP)": "Chilean peso (CLP)", "Sol peruano (PEN)": "Peruvian sol (PEN)", "Peso uruguayo (UYU)": "Uruguayan peso (UYU)", "Real brasileño (BRL)": "Brazilian real (BRL)", "Yuan chino (CNY)": "Chinese yuan (CNY)", "Yen japonés (JPY)": "Japanese yen (JPY)", "Rupia india (INR)": "Indian rupee (INR)", "Lo sentimos, no podemos continuar con la solicitud.": "Sorry, we can't continue with this application.", "Solo alquilamos con una duración mínima de 1 año. Si vuestros planes cambian, podéis volver a rellenarla.": "We only rent with a minimum term of 1 year. If your plans change, you can fill it in again.", "Solo alquilamos con una duración mínima de 1 año.": "We only rent with a minimum term of 1 year."};
+let lang='es';
+const tr=t=>{if(lang!=='en'||t==null)return t;const k=t.trim();if(!k)return t;if(k in EN)return t.replace(k,EN[k]);
+if(k.includes(' · '))return k.split(' · ').map(x=>tr(x)).join(' · ');
+let m;
+if(m=k.match(/^Paso (\d) de (\d) ·$/))return 'Step '+m[1]+' of '+m[2]+' ·';
+if(m=k.match(/^Cambio aplicado: 1 € = ([\d,]+) ([A-Z]{3}) \((.*)\)$/))return 'Rate used: €1 = '+m[1].replace(',','.')+' '+m[2]+' ('+m[3]+')';
+if(m=k.match(/^Titular (\d)$/))return 'Tenant '+m[1];
+if(m=k.match(/^Ocupante (\d)$/))return 'Occupant '+m[1];
+if(m=k.match(/^Edad del menor (\d)$/))return 'Age of child '+m[1];
+if(m=k.match(/^([\d.]+) €\/mes$/))return '€'+m[1].replace(/\./g,',')+'/month';
+if((m=k.match(/^(.*\S) \(([^()]*)\)$/))&&m[1] in EN)return EN[m[1]]+' ('+m[2]+')';
+if(k.endsWith(' del avalista'))return tr(k.slice(0,-13))+EN[' del avalista'];
+if(k.startsWith('Otros ingresos: '))return EN['Otros ingresos: ']+tr(k.slice(16));
+if(k==='Falta completar:')return 'Still to complete: ';
+if(m=k.match(/^Necesario: ([\d.]+) €\/mes \(([\d,]+) × renta\)$/))return 'Required: €'+m[1].replace(/\./g,',')+'/month ('+m[2].replace(',','.')+' × rent)';
+if(m=k.match(/^Para esta vivienda: ([\d.]+) € \+ ([\d.]+) € = ([\d.]+) €$/))return 'For this property: €'+m[1].replace(/\./g,',')+' + €'+m[2].replace(/\./g,',')+' = €'+m[3].replace(/\./g,',');
+if(m=k.match(/^No llega a ([\d,]+) veces la renta: haría falta avalista u otra garantía$/))return 'Below '+m[1].replace(',','.')+' times the rent: a guarantor or another guarantee would be needed';
+if(m=k.match(/^Cumple: ingresos de ([\d,]+) veces la renta$/))return 'Meets it: income is '+m[1].replace(',','.')+' times the rent';
+return t};
+
+const f=$('f');
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const val=n=>{const e=f.elements[n];if(!e)return '';return (e.value||'').trim()};
+const num=n=>parseFloat(val(n))||0;
+const on=id=>{const e=$(id);return !!e&&!e.closest('.hide')};
+const vis=n=>on(n)?val(n):'';
+const T=(i,h)=>{const e=$(i);if(e)e.classList.toggle('hide',h)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const opt=a=>a.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('');
+const ELIGE='<option value="">Elige</option>';
+
+const PERFILES=[['ind','Contrato indefinido'],['temp','Contrato temporal'],['fun','Funcionario/a'],['aut','Autónomo/a'],['pen','Pensionista / jubilado/a'],['des','Prestación o ayuda pública'],['est','Estudiante'],['ren','Ahorros, inversiones o rentas'],['sin','Sin ingresos']];
+const NOMBRES={ind:'Contrato indefinido',temp:'Contrato temporal',fun:'Funcionario/a',aut:'Autónomo/a',pen:'Pensionista',des:'Prestación o ayuda pública',est:'Estudiante',ren:'Ahorros, inversiones o rentas',sin:'Sin ingresos'};
+const SECTORES=['Hostelería y restauración','Comercio y retail','Sanidad','Educación','Tecnología e informática','Construcción y reformas','Industria','Transporte y logística','Administración pública','Banca, finanzas y seguros','Inmobiliario','Consultoría y servicios profesionales','Marketing, medios y comunicación','Limpieza, seguridad y servicios','Turismo y ocio','Agricultura','Otro'];
+const MONEDAS=[['EUR','Euros (EUR)'],['USD','Dólar estadounidense (USD)'],['GBP','Libra esterlina (GBP)'],['CHF','Franco suizo (CHF)'],['CAD','Dólar canadiense (CAD)'],['AUD','Dólar australiano (AUD)'],['SEK','Corona sueca (SEK)'],['NOK','Corona noruega (NOK)'],['DKK','Corona danesa (DKK)'],['PLN','Esloti polaco (PLN)'],['RON','Leu rumano (RON)'],['UAH','Grivna ucraniana (UAH)'],['RUB','Rublo ruso (RUB)'],['MAD','Dírham marroquí (MAD)'],['MXN','Peso mexicano (MXN)'],['COP','Peso colombiano (COP)'],['ARS','Peso argentino (ARS)'],['CLP','Peso chileno (CLP)'],['PEN','Sol peruano (PEN)'],['UYU','Peso uruguayo (UYU)'],['BRL','Real brasileño (BRL)'],['CNY','Yuan chino (CNY)'],['JPY','Yen japonés (JPY)'],['INR','Rupia india (INR)'],['otra','Otra']];
+// Unidades de cada moneda por 1 € (referencia del 17/12/2026). Con el formulario publicado se intenta actualizar en directo.
+let RATES={USD:1.0714,GBP:0.8388,CHF:0.9305,CAD:1.5472,AUD:1.6653,SEK:11.3204,NOK:10.7554,DKK:7.4757,PLN:4.4523,RON:5.3488,UAH:48.4752,RUB:89.3759,MAD:11.0433,MXN:21.343,COP:3687.14,ARS:1733.16,CLP:1085.71,PEN:3.7155,UYU:44.6156,BRL:6.1324,CNY:7.1877,JPY:173.128,INR:98.863};
+let TASAS_FECHA='17/12/2026';
+
+// Documentación según el portal de Finaer
+const DOCS={
+ind:[['Última nómina','']],
+temp:[['Última nómina',''],['Contrato de trabajo','']],
+fun:[['Última nómina','']],
+aut:[['Modelo 130 del último trimestre (IRPF)','Modelo 131 si tributas por módulos'],['Modelo 303 del último trimestre (IVA)','']],
+pen:[['Certificado de pensión','Seguridad Social, INSS u organismo pagador'],['Certificado bancario de la prestación','Donde se vea el cobro de la pensión']],
+des:[['Justificante de ingresos','Certificado del SEPE u organismo que paga la prestación o ayuda']],
+est:[['Matrícula del curso',''],['Carnet de estudiante',''],['Justificante de ingresos','Tuyos o de quien pague el alquiler']],
+ren:[['Justificante de ingresos','Certificado bancario, de tenencia o contratos de alquiler']],
+sin:[]
+};
+const SINNOMINA=[['Contrato de trabajo indefinido donde figure el salario','Aún no tienes nómina: el contrato debe ser indefinido']];
+const EXTERIOR=[['Justificante de ingresos','Contrato, nóminas o certificado de la empresa. Hasta 3 archivos'],['Extractos bancarios de los últimos 3 meses','Donde se vean los ingresos recibidos. Hasta 3 archivos']];
+const EMPRESA=[['NIF de la empresa',''],['Estatutos o escritura de constitución',''],['Modelo 303 del último trimestre (IVA)',''],['DNI/NIE del administrador – parte delantera',''],['DNI/NIE del administrador – parte trasera','']];
+const COMPL={
+saldo:['Saldo en cuenta bancaria',[['Certificado bancario con movimientos de los últimos 3 meses','']]],
+fondo:['Fondo de inversión o ahorro',[['Certificado de tenencia',''],['Justificante de saldo de los últimos 3 meses','']]],
+pension:['Fondo de pensiones privado',[['Certificado del fondo de pensiones',''],['Justificante bancario del fondo','']]],
+ayuda:['Ayudas',[['Certificado del organismo que concede la ayuda',''],['Último justificante de cobro de la ayuda','']]],
+alq:['Rentas de alquiler',[['Contratos de arrendamiento de tus inmuebles',''],['Últimos justificantes de pago de esos alquileres','']]]
+};
+const COMPL_OPTS=[['saldo','Saldo en cuenta'],['fondo','Fondo de inversión o ahorro'],['pension','Plan de pensiones privado'],['ayuda','Ayudas públicas'],['alq','Rentas de alquiler']];
+
+// ---------- Plantillas ----------
+// Bloque laboral, igual para titulares (k = "1".."6") y avalistas (k = "a1".."a6")
+function laboral(k,aval){
+const perf=aval?PERFILES.filter(p=>!['est','sin','des'].includes(p[0])):PERFILES;
+return `<div class="opts">${perf.map(([v,t],i)=>`<label class="opt"><input type="radio" name="perfil_${k}" id="perfil_${k}_${v}" value="${v}"><span>${t}</span></label>`).join('')}</div>
+<div id="emp_${k}">
+<div class="row">
+<div><label for="puesto_${k}" id="lp_${k}">Profesión *</label><input id="puesto_${k}" name="puesto_${k}" placeholder="p. ej. jefe de cocina, camarera, enfermero de UCI"></div>
+<div><label for="desde_${k}" id="ld_${k}">Desde cuándo trabaja ahí</label><input id="desde_${k}" name="desde_${k}" type="month"></div>
+</div>
+<div class="row">
+<div><label for="empresa_${k}" id="le_${k}">Empresa (opcional)</label><input id="empresa_${k}" name="empresa_${k}"></div>
+<div id="finw_${k}"><label for="fin_${k}">Fecha de fin del contrato</label><input id="fin_${k}" name="fin_${k}" type="date"></div>
+<div id="pruw_${k}"><label for="prueba_${k}">¿Ha superado el periodo de prueba?</label><select id="prueba_${k}" name="prueba_${k}">${ELIGE}${opt(['Sí','No, aún no','No lo sé'])}</select></div>
+<div id="sinw_${k}"><label class="check" style="margin-top:30px"><input type="checkbox" id="sinnom_${k}" name="sinnom_${k}"><span>Acaba de empezar y aún no tiene nómina</span></label></div>
+</div>
+<label id="lo_${k}">La empresa que le paga es…</label>
+<div class="opts">
+<label class="opt"><input type="radio" name="origen_${k}" id="origen_${k}_es" value="es"><span>Española</span></label>
+<label class="opt"><input type="radio" name="origen_${k}" id="origen_${k}_ext" value="ext"><span>Extranjera</span></label>
+</div>
+</div>
+<div class="row hide" id="pen_${k}">
+<div><label for="tpen_${k}">Tipo de pensión</label><select id="tpen_${k}" name="tpen_${k}">${ELIGE}${opt(['Jubilación','Viudedad','Incapacidad permanente','Otra'])}</select></div>
+<div><label for="opag_${k}">Quién la paga</label><select id="opag_${k}" name="opag_${k}">${ELIGE}${opt(['Seguridad Social (INSS)','Clases pasivas','Organismo de otro país','Otro'])}</select></div>
+</div>
+<div class="row hide" id="des_${k}">
+<div><label for="tayuda_${k}">Prestación o ayuda que cobra</label><input id="tayuda_${k}" name="tayuda_${k}" placeholder="p. ej. paro, IMV, incapacidad temporal"></div>
+<div><label for="fayuda_${k}">Hasta cuándo la cobra</label><input id="fayuda_${k}" name="fayuda_${k}" type="month"></div>
+<div><label for="prof_${k}">Profesión habitual</label><input id="prof_${k}" name="prof_${k}"></div>
+</div>
+<div class="row hide" id="est_${k}">
+<div><label for="estudios_${k}">Qué estudia</label><input id="estudios_${k}" name="estudios_${k}" placeholder="p. ej. Máster en Arquitectura"></div>
+<div><label for="centro_${k}">Centro</label><input id="centro_${k}" name="centro_${k}"></div>
+<div><label for="fest_${k}">Fin previsto de los estudios</label><input id="fest_${k}" name="fest_${k}" type="month"></div>
+</div>
+<p class="hint hide" id="sinh_${k}">Sin ingresos propios no se pide documentación de ingresos. La aprobación del seguro será más fácil si esta persona aporta un avalista.</p>
+<div id="ingb_${k}"><div id="ing_${k}">
+<div class="opts" id="tipw_${k}">
+<label class="opt"><input type="radio" name="tipo_${k}" id="tipo_${k}_neto" value="neto"><span>Neto mensual</span></label>
+<label class="opt"><input type="radio" name="tipo_${k}" id="tipo_${k}_bruto" value="bruto"><span>Bruto anual</span></label>
+</div>
+<div class="row">
+<div><label for="ingresos_${k}" id="li_${k}">Sueldo neto mensual *</label><input id="ingresos_${k}" name="ingresos_${k}" type="number" min="0" step="50" inputmode="decimal"></div>
+<div><label for="moneda_${k}">Moneda en que cobra</label><select id="moneda_${k}" name="moneda_${k}">${ELIGE}${opt(MONEDAS)}</select></div>
+<div class="hide" id="monw_${k}"><label for="monotra_${k}">¿Qué moneda?</label><input id="monotra_${k}" name="monotra_${k}"></div>
+<div class="hide" id="camw_${k}"><label for="cambio_${k}" id="lcam_${k}">Equivalente aproximado en € netos al mes</label><input id="cambio_${k}" name="cambio_${k}" type="number" min="0" step="50" inputmode="decimal"></div>
+<div class="hide" id="paisw_${k}"><label for="pais_${k}">País de origen de los ingresos</label><input id="pais_${k}" name="pais_${k}"></div>
+</div>
+<p class="hint hide" id="tasa_${k}"></p>
+</div></div>`;}
+
+function titular(i){
+const rel=i>1?`<div><label for="rel_${i}">Relación con el titular 1</label><select id="rel_${i}" name="rel_${i}">${ELIGE}${opt([['Pareja','Pareja / matrimonio'],'Familiar','Amigo/a o compañero/a de piso','Compañero/a de trabajo','Otra'])}</select></div>`:'';
+return `<section class="card${i>1?' hide':''}" id="tit_${i}">
+<h2 id="tith_${i}">Titular ${i}</h2>
+${i===1?'<p class="hint">La persona que rellena el cuestionario.</p>':''}
+<div class="row">
+<div><label for="nom_${i}">Nombre y apellidos *</label><input id="nom_${i}" name="nom_${i}"${i===1?' autocomplete="name"':''}></div>
+${rel}
+<div><label for="natg_${i}">Nacionalidad</label><select id="natg_${i}" name="natg_${i}">${ELIGE}${opt(['Española','De otro país de la UE','De fuera de la UE'])}</select></div>
+<div class="hide" id="natpw_${i}"><label for="nac_${i}">¿De qué país?</label><input id="nac_${i}" name="nac_${i}"></div>
+</div>
+<label id="ldt_${i}">¿Qué documento de identidad tiene?</label>
+<div class="opts">
+<label class="opt"><input type="radio" name="doct_${i}" id="doct_${i}_dni" value="DNI"><span>DNI<em>preferente</em></span></label>
+<label class="opt"><input type="radio" name="doct_${i}" id="doct_${i}_nie" value="NIE"><span>NIE / TIE<em>preferente</em></span></label>
+<label class="opt"><input type="radio" name="doct_${i}" id="doct_${i}_pas" value="Pasaporte"><span>Pasaporte</span></label>
+</div>
+<div class="row">
+<div id="docnw_${i}"><label for="docn_${i}">Número de documento *</label><input id="docn_${i}" name="docn_${i}"></div>
+<div class="hide" id="nifw_${i}"><label for="nief_${i}">¿Cómo es su NIE?</label><select id="nief_${i}" name="nief_${i}">${ELIGE}${opt(['Tarjeta (TIE o NIE)','Documento provisional (una sola hoja)'])}</select></div>
+<div class="hide" id="ntw_${i}"><label for="ntram_${i}">¿Tiene NIE en vigor?</label><select id="ntram_${i}" name="ntram_${i}">${ELIGE}${opt(['Sí, en vigor','Caducado o en renovación','En trámite (tiene cita)','No tiene'])}</select></div>
+<div><label for="tel_${i}" id="ltel_${i}">${i===1?'Teléfono *':'Teléfono'}</label><input id="tel_${i}" name="tel_${i}" type="tel"${i===1?' autocomplete="tel"':''}></div>
+<div><label for="mail_${i}" id="lmail_${i}">Email</label><input id="mail_${i}" name="mail_${i}" type="email"${i===1?' autocomplete="email"':''}></div>
+</div>
+<p class="hint hide" id="niew_${i}" style="color:var(--acc);font-weight:600">Para personas de fuera de la UE el NIE en vigor es obligatorio. Sin él, solo podría optar aportando una garantía retornable de 3 meses de renta.</p>
+<div class="row hide" id="extw_${i}">
+<div><label for="mlg_${i}">¿Ha estado antes en Málaga?</label><select id="mlg_${i}" name="mlg_${i}">${ELIGE}${opt(['Ya vive en Málaga','Sí, ha vivido aquí antes','Sí, de vacaciones o de visita','No, nunca'])}</select></div>
+</div>
+<div id="lab_${i}">
+<h3>Dónde vive ahora</h3>
+<div class="row">
+<div><label for="donde_${i}">¿Dónde vive actualmente?</label><select id="donde_${i}" name="donde_${i}">${ELIGE}${opt(['De alquiler','En una vivienda propia','Con su familia','En una habitación o piso compartido','Fuera de España','Otra'])}</select></div>
+<div><label for="motivo_${i}">Motivo del cambio de vivienda</label><select id="motivo_${i}" name="motivo_${i}">${ELIGE}${opt(['Traslado por trabajo','Nuevo trabajo en la zona','Busca trabajo en la zona','Llega a España / a la ciudad','Busca más espacio','Independizarse','Fin de su contrato actual','Irse a vivir en pareja','Otro'])}</select></div>
+</div>
+<h3>Situación laboral e ingresos</h3>
+${laboral(String(i),false)}
+<h3>Avalista</h3>
+<div class="row" style="max-width:320px"><div><label for="aval_${i}">¿Aporta avalista?</label><select id="aval_${i}" name="aval_${i}">${ELIGE}${opt(['No','Sí'])}</select></div></div>
+<div class="hide sub" id="avb_${i}" style="border-left:3px solid var(--acc);padding-left:14px">
+<div class="row">
+<div><label for="avnom_${i}">Nombre y apellidos del avalista *</label><input id="avnom_${i}" name="avnom_${i}"></div>
+<div><label for="avrel_${i}">Relación con el titular</label><select id="avrel_${i}" name="avrel_${i}">${ELIGE}${opt(['Padre / madre','Otro familiar','Pareja','Otra persona'])}</select></div>
+<div><label for="avtel_${i}">Teléfono del avalista *</label><input id="avtel_${i}" name="avtel_${i}" type="tel"></div>
+</div>
+<p class="hint">Situación laboral e ingresos del avalista</p>
+${laboral('a'+i,true)}
+</div>
+</div>
+</section>`;}
+
+$('titulares').innerHTML=Array.from({length:MAXT},(_,i)=>titular(i+1)).join('');
+const EDADES=`${ELIGE}<option value="0">Menos de 1 año</option>`+Array.from({length:17},(_,i)=>`<option value="${i+1}">${i+1} ${i?'años':'año'}</option>`).join('');
+$('edadWrap').innerHTML=Array.from({length:MAXT},(_,i)=>`<div class="hide" id="edw${i+1}"><label for="edad${i+1}">Edad del menor ${i+1}</label><select id="edad${i+1}" name="edad${i+1}">${EDADES}</select></div>`).join('');
+
+// ---------- Estado ----------
+const nAd=()=>Math.min(Math.max(parseInt(val('adultos'))||1,1),MAXT);
+const nMe=()=>Math.min(Math.max(parseInt(val('menores'))||0,0),MAXT);
+const empMode=()=>val('quien')==='emp';
+const visita=()=>val('paso')==='visita';
+const perfil=k=>val('perfil_'+k);
+const nombreT=i=>val('nom_'+i)||(empMode()?'Ocupante ':'Titular ')+i;
+const compl=i=>[...document.querySelectorAll(`input[name=compl_${i}]:checked`)].map(x=>x.value);
+const edades=()=>Array.from({length:nMe()},(_,i)=>val('edad'+(i+1))).filter(x=>x!=='');
+const eur=k=>{const p=perfil(k);if(!p||p==='sin')return 0;const mon=val('moneda_'+k);if(mon&&mon!=='EUR')return num('cambio_'+k);return bruto(k)?Math.round(num('ingresos_'+k)*NETO_BRUTO/12):num('ingresos_'+k)};
+const esExt=k=>{const p=perfil(k);return (['ind','temp','fun'].includes(p)&&val('origen_'+k)==='ext')||(!!val('moneda_'+k)&&val('moneda_'+k)!=='EUR'&&!!p&&p!=='sin')};
+const ingresosHogar=()=>empMode()?0:Array.from({length:nAd()},(_,i)=>eur(String(i+1))).reduce((a,b)=>a+b,0);
+const docLabel=d=>({DNI:'DNI',NIE:'NIE / TIE',Pasaporte:'Pasaporte'})[d];
+// El seguro pide la parte delantera y la trasera por separado; un NIE provisional basta con uno
+const idDocs=(tipo,prov,nota)=>tipo==='Pasaporte'?[['Pasaporte – página de datos',nota]]:tipo==='NIE'&&prov?[['NIE provisional',(nota?nota+'. ':'')+'Con un solo archivo es suficiente']]:[[tipo+' – parte delantera',nota],[tipo+' – parte trasera',nota]];
+const DOCAV=[['DNI/NIE del avalista – parte delantera','Si es un NIE provisional, basta con este'],['DNI/NIE del avalista – parte trasera','']];
+
+const LBL={
+aut:['Actividad o profesión *','Nombre comercial (opcional)','Fecha de alta como autónomo','Sus clientes son principalmente…','Rendimiento neto mensual *'],
+pen:[,,,,'Importe neto mensual de la pensión *'],des:[,,,,'Importe neto mensual que cobra *'],est:[,,,,'Ingresos netos mensuales'],ren:[,,,,'Ingresos netos mensuales *']};
+const LBL0=['Profesión *','Empresa (opcional)','Desde cuándo trabaja ahí','La empresa que le paga es…','Sueldo neto mensual *'];
+const bruto=k=>['ind','temp','fun','aut'].includes(perfil(k))&&val('tipo_'+k)==='bruto';
+const RATIO=2.5; // ingresos netos de los titulares ≥ RATIO × renta
+const RATIO_TXT='2,5';
+const NETO_BRUTO=0.8; // estimación neto/bruto para comparar con la renta
+
+function pintarLab(k){
+const p=perfil(k),emp=['ind','temp','fun','aut'].includes(p);
+T('emp_'+k,!emp);T('ingb_'+k,!p);T('pen_'+k,p!=='pen');T('des_'+k,p!=='des');T('est_'+k,p!=='est');T('sinh_'+k,p!=='sin');T('ing_'+k,p==='sin');
+T('sinw_'+k,!['ind','fun'].includes(p));T('pruw_'+k,!['ind','temp'].includes(p));T('finw_'+k,p!=='temp');T('tipw_'+k,!['ind','temp','fun','aut'].includes(p));
+const mon=val('moneda_'+k),auto=!!(mon&&mon!=='EUR'&&RATES[mon]);T('monw_'+k,mon!=='otra');T('camw_'+k,!mon||mon==='EUR');T('paisw_'+k,!(esExt(k)));
+const cam=$('cambio_'+k);cam.readOnly=auto;
+if(auto){const n=num('ingresos_'+k);cam.value=n?Math.round(n/RATES[mon]*(bruto(k)?NETO_BRUTO/12:1)):'';$('tasa_'+k).textContent='Cambio aplicado: 1 € = '+String(RATES[mon]).replace('.',',')+' '+mon+' ('+TASAS_FECHA+')';}
+T('tasa_'+k,!auto||!on('camw_'+k));
+$('lcam_'+k).textContent=auto?'Equivalente en € netos al mes (automático)':'Equivalente aproximado en € netos al mes *';
+const L=LBL[p]||[];['lp_','le_','ld_','lo_'].forEach((id,j)=>{const e=$(id+k);if(e)e.textContent=L[j]||LBL0[j]});
+$('li_'+k).textContent=bruto(k)?'Salario bruto anual *':(L[4]||LBL0[4]);
+}
+
+function docsLab(k){
+const p=perfil(k);if(!p)return [];let lab=DOCS[p].slice();
+if(['ind','fun'].includes(p)&&on('sinw_'+k)&&$('sinnom_'+k).checked)lab=SINNOMINA;
+// Contrato si lleva poco tiempo: sirve para comprobar el periodo de prueba
+const reciente=()=>{const d=vis('desde_'+k);if(!d)return false;const [y,mo]=d.split('-').map(Number);const n=new Date();return (n.getFullYear()-y)*12+(n.getMonth()+1-mo)<12};
+if(['ind','fun'].includes(p)&&!lab.some(x=>x[0]==='Contrato de trabajo')&&(reciente()||['No, aún no','No lo sé'].includes(vis('prueba_'+k))))lab.push(['Contrato de trabajo','Lleva poco tiempo: sirve para comprobar el periodo de prueba']);
+if(/^\d+$/.test(k)&&['ind','temp','fun'].includes(p)&&['De otro país de la UE','De fuera de la UE'].includes(val('natg_'+k)))lab.push(['Justificante bancario del cobro de la nómina','Junto con la nómina']);
+const ext=esExt(k);if(ext&&p!=='aut')lab=[];
+if(ext)lab=lab.concat(EXTERIOR.map(([d,n])=>[d+(vis('pais_'+k)?' ('+vis('pais_'+k)+')':''),n]));
+return lab;}
+
+function grupos(){
+const g=[];
+if(empMode())g.push(['Empresa'+(val('eRazon')?' · '+val('eRazon'):''),EMPRESA.map(x=>x.slice())]);
+for(let i=1;i<=(empMode()?0:nAd());i++){
+const k=String(i),fue=val('natg_'+i)==='De fuera de la UE',items=idDocs(fue?'NIE':val('doct_'+i),on('nifw_'+i)&&val('nief_'+i).startsWith('Documento'),fue?'En vigor. Obligatorio para personas de fuera de la UE':'En vigor');
+if(!empMode()){
+items.push(...docsLab(k));
+if(val('aval_'+i)==='Sí')items.push(...DOCAV,...docsLab('a'+i).map(([d,n])=>[d+' del avalista',n]));
+if(val('doct_'+i)==='Pasaporte'&&!fue)items.push(['Recomendado: NIE o resguardo de la cita','Preferimos DNI o NIE para firmar el contrato']);
+}
+g.push([nombreT(i),items]);
+}
+return g;}
+
+function pintar(){
+const n=nAd(),vi=visita(),em=empMode();
+for(let i=1;i<=MAXT;i++){
+T('tit_'+i,i>n||em);if(i>n||em)continue;
+$('tith_'+i).textContent=(em?'Ocupante ':'Titular ')+i+(val('nom_'+i)?' · '+val('nom_'+i):'');
+T('lab_'+i,em);T('docnw_'+i,vi);const ng=val('natg_'+i),fue=ng==='De fuera de la UE';T('natpw_'+i,!ng||ng==='Española');T('ntw_'+i,!(fue||val('doct_'+i)==='Pasaporte'));T('nifw_'+i,!(fue||val('doct_'+i)==='NIE'));
+T('niew_'+i,!(fue&&!['','Sí, en vigor'].includes(val('ntram_'+i))));T('extw_'+i,!ng||ng==='Española'||em);
+$('ltel_'+i).textContent=i===1||!vi?'Teléfono *':'Teléfono (opcional)';$('lmail_'+i).textContent=vi?'Email (opcional)':'Email *';
+pintarLab(String(i));T('avb_'+i,val('aval_'+i)!=='Sí');pintarLab('a'+i);
+}
+for(let i=1;i<=MAXT;i++)T('edw'+i,i>nMe());T('edadWrap',nMe()<1);
+T('sEmp',!em);T('cortaStop',val('duracion')!=='Menos de 1 año');T('asideW',true);T('topMeter',em);$('lMail').textContent=vi?'Email (opcional)':'Email *';T('titHint',em);T('sGar',em);T('visitaHint',!vi);
+// numeración de secciones
+$('docsHint').textContent=vi?'No tenéis que subir nada ahora. Esta es la documentación que os pediremos después de la visita si queréis seguir adelante:':'Subid lo que tengáis en PDF, JPG o PNG, de 5 MB como máximo cada uno. Ninguno es obligatorio: podéis completar el resto más adelante.';
+$('docsTitle').textContent=vi?'Lo que os pediremos tras la visita':'Lo que vais a necesitar';
+
+const g=grupos();
+$('lista').innerHTML=g.map(([t,ds])=>`<p class="grp">${esc(t)}</p><ul>${ds.map(([d,nn])=>`<li><b>${esc(d)}</b>${nn?`<span>${esc(nn)}</span>`:''}</li>`).join('')}</ul>`).join('');
+
+const prev={};fileInputs().forEach(x=>prev[x.id]=x.files);
+$('uploads').innerHTML=g.map(([t,ds],gi)=>{const docs=[...new Set(ds.map(d=>d[0]).filter(d=>!d.startsWith('Recomendado')))];
+return `<p class="grp" style="margin:10px 0 0;font-weight:600">${esc(t)}</p>`+docs.map(d=>vi?`<div class="file" style="border-style:solid"><b>${esc(d)}</b></div>`:`<div class="file"><b>${esc(d)}</b><input type="file" id="up-${gi}-${slug(d)}" data-who="${esc(t)}" data-doc="${esc(d)}" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple aria-label="${esc(d)}"></div>`).join('')}).join('');
+Object.entries(prev).forEach(([id,fl])=>{const x=$(id);if(x&&fl&&fl.length){try{x.files=fl}catch(e){}}});
+
+const r=num('renta'),ing=ingresosHogar();
+$('ratioNec').textContent=r>0?'Necesario: '+fmt(Math.round(r*RATIO))+' €/mes ('+RATIO_TXT+' × renta)':'';
+$('firmaTxt').textContent=r>0?'Para esta vivienda: '+fmt(r)+' € + '+fmt(r)+' € = '+fmt(r*2)+' €':'';
+if(r>0&&ing>0){const x=ing/r;$('ratio').textContent=fmt(Math.round(ing))+' €/mes';$('ratioBar').style.width=Math.min(x/RATIO*100,100)+'%';
+$('ratioTag').textContent=x>=RATIO?'Cumple: ingresos de '+x.toFixed(1).replace('.',',')+' veces la renta':'No llega a '+RATIO_TXT+' veces la renta: haría falta avalista u otra garantía';}
+else{$('ratio').textContent='—';$('ratioBar').style.width='0';$('ratioTag').textContent='Indica renta e ingresos';}
+applyLang();
+}
+const fileInputs=()=>[...document.querySelectorAll('#uploads input[type=file]')];
+
+// ---------- Idioma ----------
+const ORIG=new WeakMap(),ORIGA=new WeakMap();
+function applyLang(root=document.body){
+const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+while(n=w.nextNode()){if(n.parentElement.closest('script,style,pre'))continue;if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const o=ORIG.get(n);const v=lang==='en'?tr(o):o;if(n.nodeValue!==v)n.nodeValue=v}
+root.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{if(!ORIGA.has(e))ORIGA.set(e,{p:e.getAttribute('placeholder'),a:e.getAttribute('aria-label')});const o=ORIGA.get(e);if(o.p)e.setAttribute('placeholder',lang==='en'?tr(o.p):o.p);if(o.a)e.setAttribute('aria-label',lang==='en'?tr(o.a):o.a)});
+}
+function setLang(l){lang=l;$('msg').textContent='';$('cmsg').textContent='';document.documentElement.lang=l;document.title=l==='en'?'Rental application':'Solicitud de alquiler';
+$('lang_es').setAttribute('aria-pressed',l==='es');$('lang_en').setAttribute('aria-pressed',l==='en');
+try{localStorage.setItem('espetany-lang',l)}catch(e){}
+pintar();if(!$('resumen').classList.contains('hide'))$('out').textContent=resumen();}
+
+// ---------- Resumen y datos para la hoja (siempre en español) ----------
+const o=n=>vis(n)||'—';
+function labTxt(k){
+const p=perfil(k),parts=[NOMBRES[p]||'—'];
+if(['ind','temp','fun','aut'].includes(p)){
+parts.push(...[vis('puesto_'+k),vis('prueba_'+k)&&('Periodo de prueba superado: '+vis('prueba_'+k)),vis('empresa_'+k)&&('Empresa: '+vis('empresa_'+k)),vis('desde_'+k)&&('Desde '+vis('desde_'+k)),
+val('origen_'+k)==='ext'&&p!=='aut'?'Pagador extranjero':'',on('sinw_'+k)&&$('sinnom_'+k).checked?'Aún sin nómina':'',vis('fin_'+k)&&('Fin contrato: '+vis('fin_'+k))]);}
+if(p==='pen')parts.push(vis('tpen_'+k),vis('opag_'+k));
+if(p==='des')parts.push(vis('tayuda_'+k),vis('fayuda_'+k)&&('Hasta '+vis('fayuda_'+k)),vis('prof_'+k)&&('Profesión: '+vis('prof_'+k)));
+if(p==='est')parts.push(vis('estudios_'+k),vis('centro_'+k),vis('fest_'+k)&&('Fin '+vis('fest_'+k)));
+return parts.filter(Boolean).join(' · ');}
+function ingTxt(k){
+if(perfil(k)==='sin')return 'Sin ingresos';
+const m=val('moneda_'+k)==='otra'?(vis('monotra_'+k)||'otra'):val('moneda_'+k);
+return [val('ingresos_'+k)?val('ingresos_'+k)+' '+m+(bruto(k)?' brutos/año'+(m==='EUR'?' (≈ '+eur(k)+' € netos/mes)':''):'/mes neto'):'',vis('cambio_'+k)&&('≈ '+vis('cambio_'+k)+' € netos/mes'),vis('pais_'+k)&&('País: '+vis('pais_'+k))].filter(Boolean).join(' · ');}
+function avTxt(i){if(val('aval_'+i)!=='Sí')return 'No';const k='a'+i;return [val('avnom_'+i),val('avrel_'+i),val('avtel_'+i)&&('Tel: '+val('avtel_'+i)),labTxt(k),ingTxt(k)].filter(Boolean).join(' · ');}
+const natTxt=i=>[val('natg_'+i),vis('nac_'+i)].filter(Boolean).join(' · ')||'—';
+const vivNom=()=>$('ref').value==='otra'?'Otra / sin decidir':((VIVIENDAS.find(x=>x.id===$('ref').value)||{}).nombre||'');
+const dispTxt=()=>[val('fvisita')&&('Desde '+val('fvisita')),[...document.querySelectorAll('input[name=dias]:checked')].map(x=>x.value).join(', '),val('franja'),val('visitaQuien')].filter(Boolean).join(' · ');
+const edTxt=()=>edades().map(x=>x==='0'?'menos de 1 año':x+(x==='1'?' año':' años')).join(', ');
+
+function resumen(){
+const r=num('renta'),ing=ingresosHogar(),em=empMode();
+const L=['SOLICITUD DE ALQUILER — GRUPO ESPETANY','',
+`CÓMO CONTINÚA: ${visita()?'Visita primero, documentación después':'Documentación antes de la visita'}`];
+L.push(`  Visita: ${dispTxt()||'—'}`);
+L.push('','VIVIENDA',`  ${vivNom()||'—'} · Renta: ${r?r+' €':'—'} · Entrada: ${val('entrada')||'—'} · Duración: ${val('duracion')||'—'}`,
+`  ${nAd()} adultos, ${nMe()} menores${edades().length?' (edades: '+edades().map(x=>x==='0'?'menos de 1':x).join(', ')+')':''} · Mascotas: ${val('mascotas')} · Fumadores: ${val('fuma')}`);
+if(em)L.push('','EMPRESA',`  ${val('eRazon')||'—'} · CIF ${val('eCif')||'—'}`,`  Administrador: ${val('eAdm')||'—'} · ${val('eAdmDoc')} ${val('eAdmNum')||''}`,`  Contacto: ${val('eCont')||'—'} · ${val('eTel')||'—'} · ${val('eMail')||'—'}`);
+for(let i=1;i<=(em?0:nAd());i++){const k=String(i);
+L.push('',`${em?'OCUPANTE':'TITULAR'} ${i}: ${val('nom_'+i)||'—'}${i>1&&val('rel_'+i)?' ('+val('rel_'+i)+')':''}`,
+`  ${val('doct_'+i)}${vis('docn_'+i)?' '+vis('docn_'+i):''}${vis('ntram_'+i)?' · NIE: '+vis('ntram_'+i):''} · Nacionalidad: ${natTxt(i)}${vis('nief_'+i)?' ('+vis('nief_'+i)+')':''}${val('tel_'+i)?' · Tel: '+val('tel_'+i):''}${val('mail_'+i)?' · '+val('mail_'+i):''}`);
+if(on('extw_'+i))L.push(`  Ha estado en Málaga: ${o('mlg_'+i)}`);
+if(on('niew_'+i))L.push('  ⚠ Fuera de la UE sin NIE en vigor: solo con garantía retornable de 3 meses');
+if(!em){
+L.push(`  Vive: ${o('donde_'+i)} · Motivo: ${o('motivo_'+i)}`,`  Situación: ${labTxt(k)}`,`  Ingresos: ${ingTxt(k)||'—'}`);
+L.push(`  Avalista: ${avTxt(i)}`);}
+}
+const avI=em?0:Array.from({length:nAd()},(_,i)=>val('aval_'+(i+1))==='Sí'?eur('a'+(i+1)):0).reduce((x,y)=>x+y,0);
+L.push('','SOLVENCIA',`  Ingresos netos: ${ing||'—'} €/mes · Necesario (${RATIO_TXT} × renta): ${r?Math.round(r*RATIO)+' €/mes':'—'}${r&&ing?' · '+(ing>=RATIO*r?'CUMPLE':'NO LLEGA')+' ('+(ing/r).toFixed(1)+' veces la renta)':''}${avI?' · Ingresos de los avalistas: '+avI+' €/mes':''}`);
+if(!em)L.push('','GARANTÍAS',`  Acepta otra garantía si el seguro la pide: ${val('garantia')||'—'}`);
+L.push('','NOTA',`  ${val('nota')||'—'}`,'','DOCUMENTACIÓN');
+grupos().forEach(([t,ds])=>{L.push('  '+t);ds.forEach(([d])=>{if(d.startsWith('Recomendado'))return;const x=fileInputs().find(e=>e.dataset.who===t&&e.dataset.doc===d);L.push(`    [${x&&x.files.length?'✓':' '}] ${d}`)})});
+return L.join('\n');}
+
+function datos(){
+const r=num('renta'),ing=ingresosHogar(),em=empMode();
+const pend=[];grupos().forEach(([t,ds])=>ds.forEach(([d])=>{if(d.startsWith('Recomendado'))return;const x=fileInputs().find(e=>e.dataset.who===t&&e.dataset.doc===d);if(visita()||!x||!x.files.length)pend.push(t+': '+d)}));
+// Tipo de grupo para cruzarlo con las preferencias del propietario (uso interno, el inquilino no lo ve)
+const perfilGrupo=()=>{if(empMode())return 'Empresa';const t=new Set(),n=nAd(),idx=Array.from({length:n},(_,i)=>i+1),rel=i=>val('rel_'+i);
+if(n===1)t.add(nMe()>0?'Familia con hijos':'Persona sola');
+if(idx.some(i=>i>1&&rel(i)==='Pareja'))t.add(nMe()>0?'Pareja con hijos':'Pareja');
+else if(n>1&&nMe()>0)t.add('Familia con hijos');
+if(idx.some(i=>i>1&&rel(i)==='Familiar'))t.add('Familia');
+if(idx.some(i=>i>1&&['Amigo/a o compañero/a de piso','Compañero/a de trabajo'].includes(rel(i))))t.add('Amigos o compañeros');
+if(idx.some(i=>perfil(String(i))==='est'))t.add('Estudiantes');
+return [...t].join(', ');};
+const D={'Perfil del grupo':perfilGrupo(),'Vivienda':vivNom(),'Renta (€/mes)':r||'','Personas que vivirán':em?val('eRazon'):Array.from({length:nAd()},(_,i)=>val('nom_'+(i+1))).filter(Boolean).join(', '),
+'Teléfono de contacto':em?val('eTel'):val('tel_1'),'Email de contacto':em?val('eMail'):val('mail_1'),'Idioma':lang==='en'?'Inglés':'Español',
+'Cómo continúa':visita()?'Visita primero, documentación después':'Documentación antes de la visita','Disponibilidad visita':dispTxt(),
+'Quién alquila':em?'Empresa':'Particulares','Adultos':nAd(),'Menores':nMe(),'Edades de los menores':edTxt(),'Mascotas':val('mascotas'),'Fumadores':val('fuma'),
+'Entrada deseada':val('entrada'),'Duración prevista':val('duracion'),
+'Ingresos netos titulares (€/mes)':ing||'','Ingresos necesarios (€/mes)':r?Math.round(r*RATIO):'','¿Cumple requisito de ingresos?':r&&ing?(ing>=RATIO*r?'Sí':'No'):''};
+if(em)Object.assign(D,{'Empresa':val('eRazon'),'CIF empresa':val('eCif'),'Administrador':val('eAdm')+' · '+val('eAdmDoc')+' '+val('eAdmNum'),'Persona de contacto':val('eCont'),});
+for(let i=1;i<=(em?0:nAd());i++){const k=String(i),P='T'+i+' ';
+D[P+'Nombre']=val('nom_'+i);if(i>1)D[P+'Relación']=val('rel_'+i);
+D[P+'Documento']=[val('doct_'+i),vis('docn_'+i),vis('ntram_'+i)&&('NIE: '+vis('ntram_'+i))].filter(Boolean).join(' ');
+D[P+'Alerta NIE']=on('niew_'+i)?'Fuera UE sin NIE en vigor':'';
+D[P+'Málaga']=on('extw_'+i)?vis('mlg_'+i):'';
+D[P+'Datos personales']=['Nacionalidad: '+natTxt(i),vis('nief_'+i)&&('NIE: '+vis('nief_'+i)),val('tel_'+i)&&('Tel: '+val('tel_'+i)),val('mail_'+i)].filter(Boolean).join(' · ');
+if(!em){D[P+'Vivienda actual']=[vis('donde_'+i),vis('motivo_'+i)&&('Motivo: '+vis('motivo_'+i))].filter(Boolean).join(' · ');
+D[P+'Situación laboral']=labTxt(k);D[P+'Ingresos netos (€/mes)']=eur(k)||'';D[P+'Detalle ingresos']=ingTxt(k);
+D[P+'Avalista']=avTxt(i);D[P+'Ingresos avalista (€/mes)']=val('aval_'+i)==='Sí'?(eur('a'+i)||''):'';}
+}
+Object.assign(D,{'Acepta otra garantía':em?'':val('garantia'),'Nota':val('nota'),'Cómo nos conoció':val('fuente'),'Documentación pendiente':pend.join(' | '),'Resumen completo':resumen()});
+return D;}
+
+// ---------- Validación y envío ----------
+f.addEventListener('input',e=>{const t=e.target;if(t.classList)t.classList.remove('err');pintar()});
+f.addEventListener('change',e=>{if(e.target.type==='radio'){const o=e.target.closest('.opts');if(o)o.classList.remove('err')}else if(e.target.classList)e.target.classList.remove('err');const m=(e.target.id||'').match(/^natg_(\d)$/);if(m&&e.target.value!=='Española'&&$('doct_'+m[1]+'_dni').checked)$('doct_'+m[1]+'_nie').checked=true;if(m&&e.target.value==='Española'&&!$('doct_'+m[1]+'_dni').checked)$('doct_'+m[1]+'_dni').checked=true;pintar()});
+// Todo lo visible es obligatorio, salvo: la visita, la nota, «(opcional)» y lo calculado automáticamente
+function secName(el){const c=el.closest('section.card');if(!c)return '';
+const m=c.id.match(/^tit_(\d)$/);if(m)return 'la ficha del titular '+m[1];
+return ({sViv:'la vivienda',sPaso:'cómo queréis continuar',sEmp:'los datos de la empresa',sGar:'las garantías',sEnv:'las casillas de consentimiento'})[c.id]||'';}
+function opcional(el){const n=el.name,vi=visita();
+if(['web','nota','fuente','renta'].includes(n)||el.closest('#sVisita'))return true;
+if(vi&&(/^mail_\d$/.test(n)||n==='eMail'||(/^tel_\d$/.test(n)&&n!=='tel_1')))return true;
+const lab=el.id&&document.querySelector(`label[for="${el.id}"]`);return !!(lab&&/\((opcional|optional)\)/i.test(lab.textContent));}
+function faltas(){
+const bad=[],vistos=new Set();
+for(const el of f.elements){
+if(!el.name||!el.id||el.type==='file'||el.type==='hidden'||el.readOnly||el.disabled||!on(el.id))continue;
+if(el.type==='checkbox'){if(['rgpd','veraz'].includes(el.id)&&!el.checked)bad.push([el.id,'las casillas de consentimiento']);continue;}
+if(opcional(el))continue;
+if(el.type==='radio'){if(vistos.has(el.name))continue;vistos.add(el.name);if(!f.querySelector(`input[name="${el.name}"]:checked`))bad.push([el.id,secName(el)]);continue;}
+if(!String(el.value).trim())bad.push([el.id,secName(el)]);}
+return bad;}
+// ---------- Pantallas por pasos ----------
+const PASOS=[['La vivienda',['sViv']],['Cómo seguir y visita',['sPaso','sVisita']],['Quién vivirá',['sEmp','titulares','sGar']],['Documentación y nota',['sNota','sDocs']],['Consentimiento y envío',['sEnv']]];
+let paso=0;
+const pasoDe=id=>{const el=$(id);return PASOS.findIndex(([,ss])=>ss.some(s=>$(s).contains(el)))};
+function verPaso(n,scroll){paso=Math.max(0,Math.min(n,PASOS.length-1));
+PASOS.forEach(([,ss],i)=>ss.forEach(s=>$(s).classList.toggle('off',i!==paso)));
+$('stepNum').textContent='Paso '+(paso+1)+' de '+PASOS.length+' ·';$('stepName').textContent=PASOS[paso][0];$('stepBar').style.width=((paso+1)/PASOS.length*100)+'%';
+$('prev').classList.toggle('off',paso===0);$('next').classList.toggle('off',paso===PASOS.length-1);$('navMsg').textContent='';$('msg').textContent='';
+applyLang();guardar();if(scroll)$('steps').scrollIntoView({block:'start'});}
+function marcar(bad){f.querySelectorAll('.err').forEach(x=>x.classList.remove('err'));bad.forEach(([x])=>{const e=$(x);(e.type==='radio'?e.closest('.opts'):e).classList.add('err')});}
+const textoFaltas=bad=>tr('Falta completar: ')+[...new Set(bad.map(([,s])=>s))].map(x=>tr(x)).join(', ')+'.';
+$('next').addEventListener('click',()=>{if(val('duracion')==='Menos de 1 año'){$('navMsg').textContent=tr('Solo alquilamos con una duración mínima de 1 año.');$('duracion').focus();return;}const bad=faltas().filter(([id])=>pasoDe(id)===paso);marcar(bad);
+if(bad.length){$('navMsg').textContent=textoFaltas(bad);$(bad[0][0]).focus();return;}verPaso(paso+1,true);});
+$('prev').addEventListener('click',()=>verPaso(paso-1,true));
+f.addEventListener('submit',e=>{
+e.preventDefault();
+if(paso<PASOS.length-1||val('duracion')==='Menos de 1 año'){if(paso===PASOS.length-1)verPaso(0,true);$('next').click();return;}
+const bad=faltas();marcar(bad);
+if(bad.length){const p0=pasoDe(bad[0][0]),salto=p0!==paso;if(salto)verPaso(p0,true);(salto?$('navMsg'):$('msg')).textContent=textoFaltas(bad);$(bad[0][0]).focus();return;}
+$('msg').textContent='';
+if(!ENDPOINT){$('out').textContent=resumen();PASOS.forEach(([,ss])=>ss.forEach(s=>$(s).classList.add('off')));['nav','steps','topMeter'].forEach(x=>$(x).classList.add('off'));$('resumen').classList.remove('hide');applyLang();window.scrollTo(0,0);$('resumen').scrollIntoView({block:'start'});return;}
+enviar();
+});
+// ---------- Borrador guardado en el dispositivo ----------
+const KEY='espetany-borrador';let refGuardado='',enviado=false;
+function guardar(){if(enviado)return;try{const o={_paso:paso};for(const el of f.elements){if(!el.name||el.type==='file'||el.name==='web')continue;
+if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else if(el.type==='checkbox')o[el.name]=el.checked;else if(el.value)o[el.name]=el.value}
+localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function cargar(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o)return 0;
+for(const el of f.elements){if(!el.name||el.type==='file'||!(el.name in o))continue;const v=o[el.name];
+if(el.type==='radio')el.checked=el.value===v;else if(el.type==='checkbox')el.checked=!!v;else el.value=v}
+refGuardado=o.ref||'';return o._paso||0}
+let tGuardar;f.addEventListener('input',()=>{clearTimeout(tGuardar);tGuardar=setTimeout(guardar,300)});f.addEventListener('change',()=>guardar());
+function borrar(){enviado=true;clearTimeout(tGuardar);try{localStorage.removeItem(KEY)}catch(e){}}
+let resetArmado=false;
+$('reset').addEventListener('click',()=>{if(!resetArmado){resetArmado=true;$('reset').textContent=tr('¿Seguro? Pulsa otra vez para borrarlo todo');setTimeout(()=>{resetArmado=false;$('reset').textContent=tr('Borrar y empezar de nuevo')},5000);return;}
+borrar();location.reload();});
+$('otra').addEventListener('click',()=>{borrar();location.reload();});
+const b64=fl=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(fl)});
+async function enviar(){
+const btn=$('enviar'),msg=$('msg');
+const files=[];for(const x of fileInputs())for(const fl of x.files)files.push([x.dataset.who+' - '+x.dataset.doc,fl]);
+if(files.find(([,fl])=>fl.size>MAX_MB_ARCHIVO*1048576)){msg.textContent=tr('Hay un archivo de más de 5 MB. Redúcelo o envíalo después.');return;}
+if(files.find(([,fl])=>!/\.(pdf|png|jpe?g)$/i.test(fl.name))){msg.textContent=tr('Solo se admiten archivos PDF, JPG o PNG.');return;}
+btn.disabled=true;msg.textContent=tr('Enviando…');
+try{
+const archivos=[];for(const [doc,fl] of files)archivos.push({doc,nombre:fl.name,tipo:fl.type,base64:await b64(fl)});
+const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({web:$('web').value,datos:datos(),archivos})});
+const j=await res.json();if(!j.ok)throw new Error(j.error||'error');
+f.querySelectorAll('section.card').forEach(c=>c.classList.add('hide'));['nav','steps','topMeter'].forEach(x=>$(x).classList.add('hide'));borrar();
+$('graciasVisita').classList.toggle('hide',!visita());$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
+}catch(e){msg.textContent=tr('No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.');}
+finally{btn.disabled=false}
+}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('cmsg').textContent=tr('Copiado')}catch(e){$('cmsg').textContent=tr('No se pudo copiar; selecciona el texto')}});
+$('editar').addEventListener('click',()=>{$('resumen').classList.add('hide');['nav','steps','topMeter'].forEach(x=>$(x).classList.remove('off'));verPaso(PASOS.length-1,true)});
+
+// ---------- Viviendas ----------
+function pintarViviendas(){const sel=$('ref').value||refGuardado;$('ref').innerHTML=ELIGE+VIVIENDAS.map(v=>`<option value="${esc(v.id)}">${esc(v.nombre)} · ${fmt(v.renta)} €/mes</option>`).join('');$('ref').value=sel;applyLang($('ref'));}
+pintarViviendas();
+if(ENDPOINT){fetch('https://open.er-api.com/v6/latest/EUR').then(r=>r.json()).then(j=>{if(j&&j.rates){Object.keys(RATES).forEach(c=>{if(j.rates[c])RATES[c]=j.rates[c]});const d=new Date(j.time_last_update_unix*1000);TASAS_FECHA=d.toLocaleDateString('es-ES');pintar()}}).catch(()=>{});}
+if(ENDPOINT){$('demo').classList.add('hide');fetch(ENDPOINT+'?viviendas=1').then(r=>r.json()).then(j=>{if(j.ok&&j.viviendas.length){VIVIENDAS=j.viviendas;pintarViviendas()}}).catch(()=>{})}
+document.querySelectorAll('option').forEach(x=>{if(!x.hasAttribute('value'))x.value=x.text});
+$('ref').addEventListener('change',()=>{const v=VIVIENDAS.find(x=>x.id===$('ref').value);$('renta').value=v?v.renta:'';pintar()});
+$('lang_es').addEventListener('click',()=>{setLang('es');if(location.hash==='#en')history.replaceState(null,'',location.pathname+location.search)});
+$('lang_en').addEventListener('click',()=>setLang('en'));
+addEventListener('hashchange',()=>{if(location.hash==='#en')setLang('en')});
+let ini='es';try{ini=localStorage.getItem('espetany-lang')||'es'}catch(e){}
+if(location.hash==='#en')ini='en';
+setLang(ini);
+const pasoIni=cargar();if($('ref').value!==refGuardado)pintarViviendas();pintar();verPaso(pasoIni,false);
+}
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
