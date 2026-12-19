@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 // Dirección de la hoja de Google (Apps Script). Vacío = modo prueba: no envía nada.
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwWJp42S7iBmM6VyWB4KJscjQp4jX61rxkwom8K_GtKJh15E4k61g2oBeepFX01v9fj/exec';
-const COMPROBAR_ACTIVA=false;// poner en true cuando el script de Google entienda accion:'comprobar'
+const COMPROBAR_ACTIVA=true;
 const MAX_MB_ARCHIVO=5;
 const MAXT=6; // máximo de titulares / menores
 // Viviendas de respaldo. Con ENDPOINT, la lista real se lee de la pestaña "Viviendas" de la hoja.
