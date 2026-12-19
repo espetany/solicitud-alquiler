@@ -282,7 +282,7 @@ $('ltel_'+i).textContent=i===1||!vi?'Teléfono *':'Teléfono (opcional)';$('lmai
 pintarLab(String(i));T('avb_'+i,val('aval_'+i)!=='Sí');pintarLab('a'+i);
 }
 for(let i=1;i<=MAXT;i++)T('edw'+i,i>nMe());T('edadWrap',nMe()<1);
-T('sEmp',!em);T('cortaStop',val('duracion')!=='Menos de 1 año');T('p3side',em);T('topMeter',em);T('vcontW',!['Alguien en nuestro nombre','Prefiero videollamada'].includes(val('visitaQuien')));$('lMail').textContent=vi?'Email (opcional)':'Email *';T('titHint',em);T('sGar',em);T('visitaHint',!vi);
+T('sEmp',!em);T('cortaStop',val('duracion')!=='Menos de 1 año');T('p3side',em);T('topMeter',em);T('citaYa',val('citaTipo')!=='ya');T('citaNueva',val('citaTipo')==='ya');T('vcontW',!['Alguien en nuestro nombre','Prefiero videollamada'].includes(val('visitaQuien')));$('lMail').textContent=vi?'Email (opcional)':'Email *';T('titHint',em);T('sGar',em);T('visitaHint',!vi);
 
 const g=grupos();
 const anyPerfil=!em&&Array.from({length:n},(_,i)=>perfil(String(i+1))).some(Boolean);
@@ -339,14 +339,17 @@ return [val('ingresos_'+k)?val('ingresos_'+k)+' '+m+(bruto(k)?' brutos/año'+(m=
 function avTxt(i){if(val('aval_'+i)!=='Sí')return 'No';const k='a'+i;return [val('avnom_'+i),val('avrel_'+i),val('avtel_'+i)&&('Tel: '+val('avtel_'+i)),labTxt(k),ingTxt(k)].filter(Boolean).join(' · ');}
 const natTxt=i=>[val('natg_'+i),vis('nac_'+i)].filter(Boolean).join(' · ')||'—';
 const vivNom=()=>$('ref').value==='otra'?'Otra / sin decidir':((VIVIENDAS.find(x=>x.id===$('ref').value)||{}).nombre||'');
-const dispTxt=()=>[val('fvisita')&&('Desde '+val('fvisita')),[...document.querySelectorAll('input[name=dias]:checked')].map(x=>x.value).join(', '),val('franja'),val('visitaQuien'),vis('vcont')&&('Contacto: '+vis('vcont')+(vis('vtel')?' '+vis('vtel'):''))].filter(Boolean).join(' · ');
+const fmtDia=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(d||'')};
+const yaCita=()=>val('citaTipo')==='ya';
+const citaTxt=()=>yaCita()?[fmtDia(val('citaDia')),val('citaHora')].filter(Boolean).join(' · '):'';
+const dispTxt=()=>yaCita()?'':[val('fvisita')&&('Desde '+val('fvisita')),[...document.querySelectorAll('input[name=dias]:checked')].map(x=>x.value).join(', '),val('franja'),val('visitaQuien'),vis('vcont')&&('Contacto: '+vis('vcont')+(vis('vtel')?' '+vis('vtel'):''))].filter(Boolean).join(' · ');
 const edTxt=()=>edades().map(x=>x==='0'?'menos de 1 año':x+(x==='1'?' año':' años')).join(', ');
 
 function resumen(){
 const r=num('renta'),ing=ingresosHogar(),em=empMode();
 const L=['SOLICITUD DE ALQUILER — GRUPO ESPETANY','',
 `CÓMO CONTINÚA: ${visita()?'Visita primero, documentación después':'Documentación antes de la visita'}`];
-L.push(`  Visita: ${dispTxt()||'—'}`);
+L.push(`  Visita: ${yaCita()?('Ya concertada: '+(citaTxt()||'—')):(dispTxt()||'—')}`);
 L.push('','VIVIENDA',`  ${vivNom()||'—'} · Renta: ${r?r+' €':'—'} · Entrada: ${val('entrada')||'—'} · Duración: ${val('duracion')||'—'}`,
 `  ${nAd()} adultos, ${nMe()} menores${edades().length?' (edades: '+edades().map(x=>x==='0'?'menos de 1':x).join(', ')+')':''}`);
 if(em)L.push('','EMPRESA',`  ${val('eRazon')||'—'} · CIF ${val('eCif')||'—'}`,`  Administrador: ${val('eAdm')||'—'} · ${val('eAdmDoc')} ${val('eAdmNum')||''}`,`  Contacto: ${val('eCont')||'—'} · ${val('eTel')||'—'} · ${val('eMail')||'—'}`);
@@ -381,7 +384,7 @@ if(idx.some(i=>perfil(String(i))==='est'))t.add('Estudiantes');
 return [...t].join(', ');};
 const D={'Perfil del grupo':perfilGrupo(),'Vivienda':vivNom(),'Renta (€/mes)':r||'','Personas que vivirán':em?val('eRazon'):Array.from({length:nAd()},(_,i)=>val('nom_'+(i+1))).filter(Boolean).join(', '),
 'Teléfono de contacto':em?val('eTel'):val('tel_1'),'Email de contacto':em?val('eMail'):val('mail_1'),'Idioma':lang==='en'?'Inglés':'Español',
-'Cómo continúa':visita()?'Visita primero, documentación después':'Documentación antes de la visita','Disponibilidad visita':dispTxt(),
+'Cómo continúa':visita()?'Visita primero, documentación después':'Documentación antes de la visita','Disponibilidad visita':dispTxt(),'Visita ya concertada':yaCita()?('Sí · '+citaTxt()):'No',
 'Quién alquila':em?'Empresa':'Particulares','Adultos':nAd(),'Menores':nMe(),'Edades de los menores':edTxt(),'Mascotas':empMode()?'':Array.from({length:nAd()},(_,i)=>val('mascotas_'+(i+1))).map((x,i)=>x&&('T'+(i+1)+': '+x)).filter(Boolean).join(' · '),'Fumadores':empMode()?'':Array.from({length:nAd()},(_,i)=>val('fuma_'+(i+1))).map((x,i)=>x&&('T'+(i+1)+': '+x)).filter(Boolean).join(' · '),'Persona de contacto visita':vis('vcont')?(vis('vcont')+' · '+vis('vtel')):'',
 'Entrada deseada':val('entrada'),'Duración prevista':val('duracion'),
 'Ingresos netos titulares (€/mes)':ing||'','Ingresos necesarios (€/mes)':r?Math.round(r*RATIO):'','¿Cumple requisito de ingresos?':r&&ing?(ing>=RATIO*r?'Sí':((em?0:Array.from({length:nAd()},(_,i)=>val('aval_'+(i+1))==='Sí'?eur('a'+(i+1)):0).reduce((x,y)=>x+y,0))&&ing+(Array.from({length:nAd()},(_,i)=>val('aval_'+(i+1))==='Sí'?eur('a'+(i+1)):0).reduce((x,y)=>x+y,0))>=RATIO*r?'Sí, con avalista (pendiente de revisión)':'No')):''};
@@ -407,7 +410,7 @@ function secName(el){const c=el.closest('section.card');if(!c)return '';
 const m=c.id.match(/^tit_(\d)$/);if(m)return 'la ficha del titular '+m[1];
 return ({sViv:'la vivienda',sVisita:'la visita',sPaso:'cómo queréis continuar',sEmp:'los datos de la empresa',sGar:'las garantías',sEnv:'las casillas de consentimiento'})[c.id]||'';}
 function opcional(el){const n=el.name,vi=visita();
-if(['web','nota','fuente','renta'].includes(n)||(el.closest('#sVisita')&&!['vcont','vtel'].includes(n)))return true;
+if(['web','nota','fuente','renta'].includes(n)||(el.closest('#sVisita')&&!['vcont','vtel','citaDia','citaHora'].includes(n)))return true;
 if(vi&&(/^mail_\d$/.test(n)||n==='eMail'||(/^tel_\d$/.test(n)&&n!=='tel_1')))return true;
 const lab=el.id&&document.querySelector(`label[for="${el.id}"]`);return !!(lab&&/\((opcional|optional)\)/i.test(lab.textContent));}
 function faltas(){
@@ -515,7 +518,7 @@ const archivos=[];for(const [doc,fl] of files)archivos.push({doc,nombre:fl.name,
 const res=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({web:$('web').value,datos:datos(),archivos})});
 const j=await res.json();if(!j.ok)throw new Error(j.error||'error');
 f.querySelectorAll('section.card').forEach(c=>c.classList.add('hide'));['p3','p4'].forEach(x=>$(x).classList.add('hide'));['nav','steps','topMeter'].forEach(x=>$(x).classList.add('hide'));borrar();
-$('graciasVisita').classList.toggle('hide',!visita());$('graciasFin').classList.toggle('hide',!irFin);$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
+$('graciasVisita').classList.toggle('hide',!visita());$('graciasCita').classList.toggle('hide',!yaCita());$('graciasCitaCuando').textContent=citaTxt();$('graciasFin').classList.toggle('hide',!irFin);$('gracias').classList.remove('hide');applyLang();window.scrollTo(0,0);$('gracias').scrollIntoView({block:'start'});
 }catch(e){msg.textContent=tr('No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo.');}
 finally{btn.disabled=false}
 }

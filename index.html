@@ -101,6 +101,15 @@
 <section class="card" id="sVisita">
 <h2>La visita <small style="font-size:15px;font-weight:500;color:var(--soft)">(no es obligatoria, pero sí recomendable)</small></h2>
 <p class="hint" id="visitaHint">Para la visita solo necesitamos lo básico, pero rellenad con detalle la situación laboral y los ingresos de cada titular.</p>
+<div class="opts" id="citaTipo">
+<label class="opt"><input type="radio" name="citaTipo" id="cita_nueva" value="nueva" checked><span>Queremos que nos deis cita</span></label>
+<label class="opt"><input type="radio" name="citaTipo" id="cita_ya" value="ya"><span>Ya tenemos una visita concertada con vosotros</span></label>
+</div>
+<div class="row hide" id="citaYa" style="max-width:520px;margin-top:14px">
+<div><label for="citaDia">Día de la visita *</label><input id="citaDia" name="citaDia" type="date"></div>
+<div><label for="citaHora">Hora de la visita *</label><input id="citaHora" name="citaHora" type="time"></div>
+</div>
+<div id="citaNueva" style="margin-top:14px">
 <div class="row">
 <div><label for="fvisita">Primera fecha en que podríais venir</label><input id="fvisita" name="fvisita" type="date"></div>
 <div><label for="franja">Franja horaria</label>
@@ -117,6 +126,7 @@
 <label class="opt"><input type="checkbox" name="dias" id="d_lab" value="Entre semana"><span>Entre semana</span></label>
 <label class="opt"><input type="checkbox" name="dias" id="d_sab" value="Sábados"><span>Sábados</span></label>
 <label class="opt"><input type="checkbox" name="dias" id="d_cual" value="Cualquier día"><span>Cualquier día</span></label>
+</div>
 </div>
 </section>
 
@@ -203,6 +213,7 @@
 <h2>¡Solicitud enviada!</h2>
 <p>Gracias, hemos recibido vuestra solicitud. La estudiaremos y os contactaremos lo antes posible.</p>
 <p class="hint hide" id="graciasVisita"></p>
+<p class="hint hide" id="graciasCita"><span>Nos vemos en la visita que ya tenéis concertada:</span> <b id="graciasCitaCuando"></b></p>
 <div class="opc" id="graciasFin" style="margin-top:18px"><span class="tag">Último paso</span><h3>Ahora pedid la garantía en Finaer</h3><p>En su solicitud, indicad que ya tenéis una vivienda vista con Espetany y cuál es. Cuando os la aprueben, escribidnos a alquiler@espetany.com con la aprobación y seguimos con la visita.</p><a class="go sm" style="display:inline-block;text-decoration:none" href="https://finaer.es/es" target="_blank" rel="noopener">Ir a Finaer ↗</a></div>
 <div class="actions"><button type="button" class="ghost" id="otra">Enviar otra solicitud</button></div>
 </section>
