@@ -112,7 +112,7 @@ return `<div class="row" style="max-width:420px"><div><label for="perfil_${k}">S
 <div><label for="centro_${k}">Centro</label><input id="centro_${k}" name="centro_${k}"></div>
 <div><label for="fest_${k}">Fin previsto de los estudios</label><input id="fest_${k}" name="fest_${k}" type="month"></div>
 </div>
-<p class="hint hide" id="sinh_${k}">Sin ingresos propios no se pide documentación de ingresos. La aprobación del seguro será más fácil si esta persona aporta un avalista.</p>
+<p class="hint hide" id="sinh_${k}">Sin ingresos propios no se pide documentación de ingresos. La aprobación de Finaer será más fácil si esta persona aporta un avalista.</p>
 <div id="ingb_${k}"><div id="ing_${k}">
 <div class="opts" id="tipw_${k}">
 <label class="opt"><input type="radio" name="tipo_${k}" id="tipo_${k}_neto" value="neto"><span>Neto mensual</span></label>
@@ -265,7 +265,7 @@ let h='';
 if(bars.length===1)h+=row(bars[0].t,bars[0].v,colSt);
 else{h+=bars.map(b=>row(b.t,b.v,b.v>=need?GOOD:BAD)).join('');h+=`<div class="mtot">${row('Total',ing+av,colSt)}</div>`}
 if(st==='ok')h+='<div class="mmsg good"><b>Cumple el requisito de ingresos.</b></div>';
-else if(st==='viable')h+='<div class="mmsg good"><b>Económicamente podría ser viable.</b> Está pendiente de que revisemos la documentación y de que el seguro de impago lo apruebe.</div>';
+else if(st==='viable')h+='<div class="mmsg good"><b>Económicamente podría ser viable.</b> Está pendiente de que revisemos la documentación y de que Finaer lo apruebe.</div>';
 else if(st==='justo')h+='<div class="mmsg mid"><b>Se podrá estudiar.</b> Los ingresos están algo justos para esta vivienda.</div>';
 else{h+=`<div class="mmsg bad">${n===1&&av===0?'Con estos ingresos no podemos continuar solo con este titular. Podéis sumar los ingresos de otra persona que vaya a vivir en la casa, o presentar un avalista.':'Con estos ingresos no podemos continuar. Podéis añadir otro adulto que vaya a vivir en la casa, o presentar un avalista.'}</div><div class="mbtns">${n<MAXT?'<button type="button" class="ghost sm" data-act="adulto">Añadir otro adulto</button>':''}<button type="button" class="ghost sm" data-act="aval">Presentar un avalista</button></div>`}
 return h;}
@@ -360,8 +360,8 @@ L.push(`  Vive: ${o('donde_'+i)} · Motivo: ${o('motivo_'+i)}`,`  Situación: ${
 L.push(`  Avalista: ${avTxt(i)}`);}
 }
 const avI=em?0:Array.from({length:nAd()},(_,i)=>val('aval_'+(i+1))==='Sí'?eur('a'+(i+1)):0).reduce((x,y)=>x+y,0);
-L.push('','SOLVENCIA',`  Ingresos netos: ${ing||'—'} €/mes · Necesario (${RATIO_TXT} × renta): ${r?Math.round(r*RATIO)+' €/mes':'—'}${r&&ing?' · '+(ing>=RATIO*r?'CUMPLE':(avI&&ing+avI>=RATIO*r?'CUMPLE CON AVALISTA (pendiente de revisar documentación y aprobación del seguro)':'NO LLEGA'))+' ('+(ing/r).toFixed(1)+' veces la renta)':''}${avI?' · Ingresos de los avalistas: '+avI+' €/mes':''}`);
-if(!em)L.push('','GARANTÍAS',`  Acepta otra garantía si el seguro la pide: ${val('garantia')||'—'}`);
+L.push('','SOLVENCIA',`  Ingresos netos: ${ing||'—'} €/mes · Necesario (${RATIO_TXT} × renta): ${r?Math.round(r*RATIO)+' €/mes':'—'}${r&&ing?' · '+(ing>=RATIO*r?'CUMPLE':(avI&&ing+avI>=RATIO*r?'CUMPLE CON AVALISTA (pendiente de revisar documentación y aprobación de Finaer)':'NO LLEGA'))+' ('+(ing/r).toFixed(1)+' veces la renta)':''}${avI?' · Ingresos de los avalistas: '+avI+' €/mes':''}`);
+if(!em)L.push('','GARANTÍAS',`  Acepta otra garantía si Finaer la pide: ${val('garantia')||'—'}`);
 L.push('','NOTA',`  ${val('nota')||'—'}`,'','DOCUMENTACIÓN');
 grupos().forEach(([t,ds])=>{L.push('  '+t);ds.forEach(([d])=>{if(d.startsWith('Recomendado'))return;const x=fileInputs().find(e=>e.dataset.who===t&&e.dataset.doc===d);L.push(`    [${x&&x.files.length?'✓':' '}] ${d}`)})});
 return L.join('\n');}
@@ -422,11 +422,19 @@ return bad;}
 const PASOS=[['La vivienda',['sViv']],['Cómo seguir y visita',['sPaso','sVisita']],['Quién vivirá',['sEmp','p3','sGar']],['Documentación y nota',['p4']],['Consentimiento y envío',['sEnv']]];
 let paso=0;
 const pasoDe=id=>{const el=$(id);return PASOS.findIndex(([,ss])=>ss.some(s=>$(s).contains(el)))};
+function resumenFinal(){const o=$('ref').selectedOptions[0],viv=o&&o.value?o.text.split(' · ')[0]:'—',emp=empMode(),n=nAd();let ing=0,av=0,conAv=false;
+if(!emp)for(let i=1;i<=n;i++){ing+=Math.round(eur(String(i)));if(val('aval_'+i)==='Sí'){conAv=true;av+=Math.round(eur('a'+i))}}
+const pend=pendientes().reduce((x,[,m])=>x+m.length,0);
+const docs=visita()?tr('Después de la visita'):(pend?tr('Pendiente de enviar'):tr('Adjunta'));
+const rows=[[tr('Vivienda'),esc(viv)],[tr('Titulares'),emp?tr('Empresa'):n+(conAv?' · '+tr('con avalista'):'')]];
+if(!emp&&ing>0)rows.push([tr('Ingresos de los titulares'),fmt(ing)+' €/'+tr('mes')+(av>0?' · '+tr('avalista')+' '+fmt(av)+' €/'+tr('mes'):'')]);
+rows.push([tr('Documentación'),docs]);
+$('sumFin').innerHTML=rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');}
 function verPaso(n,scroll){paso=Math.max(0,Math.min(n,PASOS.length-1));
 PASOS.forEach(([,ss],i)=>ss.forEach(s=>$(s).classList.toggle('off',i!==paso)));
 $('stepNum').textContent='Paso '+(paso+1)+' de '+PASOS.length+' ·';$('stepName').textContent=PASOS[paso][0];$('stepper').innerHTML=PASOS.map((_,i)=>`<div class="c ${i<=paso?'on':'off'}">${i<paso?'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3" stroke="#fff" stroke-width="1.8" fill="none"/></svg>':i+1}</div>${i<PASOS.length-1?`<div class="ln${i<paso?' on':''}"></div>`:''}`).join('');
 $('prev').classList.toggle('off',paso===0);$('next').classList.toggle('off',paso===PASOS.length-1);$('navMsg').textContent='';$('msg').textContent='';
-applyLang();guardar();if(scroll)$('steps').scrollIntoView({block:'start'});}
+if(paso===4)resumenFinal();applyLang();guardar();if(scroll)$('steps').scrollIntoView({block:'start'});}
 function marcar(bad){f.querySelectorAll('.err').forEach(x=>x.classList.remove('err'));bad.forEach(([x])=>{const e=$(x);(e.type==='radio'?e.closest('.opts'):e).classList.add('err')});}
 const textoFaltas=bad=>tr('Falta completar: ')+[...new Set(bad.map(([,s])=>s))].map(x=>tr(x)).join(', ')+'.';
 $('next').addEventListener('click',()=>{if(val('duracion')==='Menos de 1 año'){$('navMsg').textContent=tr('Solo alquilamos con una duración mínima de 1 año.');$('duracion').focus();return;}const bad=faltas().filter(([id])=>pasoDe(id)===paso);marcar(bad);

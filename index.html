@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitud de alquiler</title>
-<meta name="claude:search" content="Cuestionario bilingüe por titulares (español e inglés) de solicitud para posibles inquilinos de una vivienda en alquiler, con selector de vivienda. El solicitante indica identidad, quién vivirá en la vivienda, situación laboral, ingresos y moneda, garantías y una nota libre, y la página le muestra la documentación que debe aportar según su perfil. Formulario por pasos con lista de documentos dinámica y resumen final copiable, similar a un formulario de preselección de inquilinos o de seguro de impago.">
+<meta name="claude:search" content="Cuestionario bilingüe por titulares (español e inglés) de solicitud para posibles inquilinos de una vivienda en alquiler, con selector de vivienda. El solicitante indica identidad, quién vivirá en la vivienda, situación laboral, ingresos y moneda, garantías y una nota libre, y la página le muestra la documentación que debe aportar según su perfil. Formulario por pasos con lista de documentos dinámica y resumen final copiable, similar a un formulario de preselección de inquilinos o de garantía de impago.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -51,10 +51,13 @@
 <div><div class="tl"><div class="c on">2</div><div class="ln"></div></div><b>Os escribimos para la visita</b><span>Concertamos día y hora</span></div>
 <div><div class="tl"><div class="c on">3</div></div><b>Estudiamos la solicitud</b><span>Os contestamos lo antes posible</span></div>
 </div>
+<div class="fin"><div><b>¿Preferís pedir la garantía directamente a Finaer, sin pasar por nosotros?</b><span>Podéis hacerlo vosotros mismos. Solo tenéis que indicar en su solicitud que ya tenéis una vivienda vista con Espetany.</span></div><a class="finb" href="https://finaer.es/es" target="_blank" rel="noopener">Ir a Finaer ↗</a></div>
 <h2>Antes de empezar</h2>
 <div class="det"><b>Requisitos para alquilar</b><ul><li>Ingresos netos de al menos 2,5 veces la renta</li><li>Primer mes de renta más 1 mes de fianza</li><li>Contrato mínimo de 1 año</li><li>Suministros a nombre del inquilino</li></ul></div>
+<div class="det"><b>¿Quién paga el IBI y la comunidad?</b><p>Los paga el propietario. No tienen coste para el inquilino.</p></div>
+<div class="det"><b>¿Quién paga la garantía de impago de Finaer?</b><p>También la paga el propietario. El inquilino no paga nada por ella.</p></div>
 <div class="det"><b>¿Cuándo envío la documentación?</b><p>Depende de lo que elijáis en el cuestionario: podéis enviarla ya, antes de la visita, o visitar primero y mandarla después. En los dos casos os diremos exactamente qué falta.</p></div>
-<div class="det"><b>¿Qué pasa con mis datos?</b><p>Solo los usamos para estudiar la solicitud, incluido el estudio con el seguro de impago, y para contactaros. No se utilizan para ninguna otra finalidad.</p></div>
+<div class="det"><b>¿Qué pasa con mis datos?</b><p>Solo los usamos para estudiar la solicitud, incluido el estudio con la garantía de impago de Finaer, y para contactaros. No se utilizan para ninguna otra finalidad.</p></div>
 </div>
 <div class="wrap hide" id="formW">
 <form id="f" novalidate>
@@ -144,8 +147,8 @@
 
 <section class="card" id="sGar">
 <h2 id="hGar">Garantías</h2>
-<label for="garantia">Si el seguro de impago no aprueba la solicitud o pide un avalista que no tenéis, ¿aceptaríais otra garantía?</label>
-<p class="hint">Por ejemplo, una garantía retornable de 3 meses de renta que ofrece el seguro. Se devuelve cuando acreditáis estabilidad laboral presentando la documentación.</p>
+<label for="garantia">Si Finaer no aprueba la solicitud o pide un avalista que no tenéis, ¿aceptaríais otra garantía?</label>
+<p class="hint">Por ejemplo, una garantía retornable de 3 meses de renta que ofrece Finaer. Se devuelve cuando acreditáis estabilidad laboral presentando la documentación.</p>
 <div class="row" style="max-width:420px"><div><select id="garantia" name="garantia" aria-label="Garantía adicional"><option value="">Elige</option><option>Sí</option><option>Depende del importe</option><option>No</option></select></div></div>
 </section>
 
@@ -166,9 +169,10 @@
 </div>
 
 <section class="card" id="sEnv">
-<h2 id="hEnv">Consentimiento y envío</h2>
-<label class="check"><input type="checkbox" id="rgpd" name="rgpd"><span>Aceptamos que Grupo Espetany trate nuestros datos para estudiar la solicitud, incluido el estudio con el seguro de impago Finaer.</span></label>
-<label class="check" style="margin-top:10px"><input type="checkbox" id="veraz" name="veraz"><span>Declaramos que la información facilitada es veraz.</span></label>
+<h2 id="hEnv">Último paso</h2><dl class="sumfin" id="sumFin"></dl>
+<div class="priv"><p class="privT">Información básica sobre protección de datos</p><dl><dt>Responsable</dt><dd>Libertany, S.L.</dd><dt>Para qué</dt><dd>Estudiar la viabilidad de la solicitud de alquiler.</dd><dt>Con quién se comparte</dt><dd>Solo con Finaer (garantía de impago).</dd><dt>Vuestros derechos</dt><dd>Podéis acceder a vuestros datos, rectificarlos o pedir que los borremos escribiendo a alquiler@espetany.com.</dd></dl><a href="#" class="privL" id="privLink">Leer la política de privacidad completa</a></div>
+<label class="check"><input type="checkbox" id="rgpd" name="rgpd"><span>Aceptamos que Libertany, S.L. trate nuestros datos para estudiar la viabilidad de la solicitud, incluido el estudio con la garantía de impago de Finaer.</span></label>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="veraz" name="veraz"><span>Declaramos que la información facilitada es veraz y que contamos con el permiso de las demás personas incluidas en esta solicitud (otros titulares, avalistas) para facilitar sus datos.</span></label>
 <div class="actions" style="margin-top:18px">
 <input class="hp" id="web" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button type="submit" id="enviar">Enviar solicitud</button>
