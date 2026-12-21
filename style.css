@@ -135,3 +135,5 @@ button.link{background:none;color:var(--soft);min-height:0;padding:4px 0;font-we
 #graciasFin a.go{background:#00A5AC;color:#fff;border-radius:999px;padding:12px 26px;font-weight:700}
 
 #sAviso{border-color:#00A5AC}#sAviso input,#sAviso select{max-width:420px}
+
+.sin-pedir-finaer #finCard,.sin-pedir-finaer #op1,.sin-pedir-finaer #graciasFin,.sin-pedir-finaer #op2 .tag,.sin-pedir-finaer #docsElegir{display:none!important}

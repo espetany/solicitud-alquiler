@@ -4,6 +4,8 @@ const $=i=>document.getElementById(i);
 // Dirección de la hoja de Google (Apps Script). Vacío = modo prueba: no envía nada.
 const ENDPOINT='https://script.google.com/macros/s/AKfycbwWJp42S7iBmM6VyWB4KJscjQp4jX61rxkwom8K_GtKJh15E4k61g2oBeepFX01v9fj/exec';
 const COMPROBAR_ACTIVA=true;
+// Interruptor: «pedir la garantía directamente en Finaer». En false se ocultan la tarjeta de la portada, la Opción 1 del paso 4 y el aviso final con «Ir a Finaer». Para reactivarlo, poner true.
+const FINAER_PEDIR=false;document.documentElement.classList.toggle('sin-pedir-finaer',!FINAER_PEDIR);
 const MAX_MB_ARCHIVO=5;
 const MAXT=6; // máximo de titulares / menores
 // Viviendas de respaldo. Con ENDPOINT, la lista real se lee de la pestaña "Viviendas" de la hoja.
