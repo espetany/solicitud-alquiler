@@ -161,3 +161,17 @@ button.link{background:none;color:var(--soft);min-height:0;padding:4px 0;font-we
 .modal.hide{display:none}.modal .box{background:#fff;border-radius:12px;max-width:560px;width:100%;padding:24px;max-height:85vh;overflow:auto}
 .zsel{color:#1d2b2b;font-weight:400;box-shadow:none;min-height:46px}
 .zsel:hover{background:#fff}
+
+.blk.blue{box-shadow:0 0 0 100vmax #EAF4F7;clip-path:inset(0 -100vmax)}
+.blk.blue .wrap{max-width:none;padding:0 max(5vw,16px)}
+.vcards{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:28px}
+.vcard img{height:280px}
+.vcard .price{font-size:26px}.vcard .in{padding:20px}
+.pie{background:#F4F8F9;color:#1d2b2b;box-shadow:0 0 0 100vmax #F4F8F9;clip-path:inset(0 -100vmax)}
+.pie a{color:#006F6F}.redes span{font-weight:700;color:#1d2b2b}.redes small{color:#1d2b2b}
+#portada .wrap{max-width:none;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+#portada .covlead{max-width:760px}
+.blk{padding:40px 0}
+.pie{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pie>*{margin:0}
+body.enform .topnav{display:none}

@@ -480,9 +480,9 @@ $('topMeter').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 if(b.dataset.act==='adulto'){verPaso(0,true);$('adultos').focus();return}
 let i=1;for(;i<=nAd();i++)if(val('aval_'+i)!=='Sí')break;if(i>nAd())i=1;
 const s=$('aval_'+i);s.value='Sí';s.dispatchEvent(new Event('change',{bubbles:true}));s.scrollIntoView({block:'center'});s.focus();});
-if($('empezarF'))$('empezarF').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);$('paso_finaer').checked=true;$('paso_finaer').dispatchEvent(new Event('change',{bubbles:true}))});
+if($('empezarF'))$('empezarF').addEventListener('click',()=>{$('portada').classList.add('hide');document.body.classList.add('enform');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);$('paso_finaer').checked=true;$('paso_finaer').dispatchEvent(new Event('change',{bubbles:true}))});
 let irFin=false;$('finTerminar').addEventListener('click',()=>{irFin=true;verPaso(4,true)});
-function empezarCon(id){$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);if(id){$('ref').value=id;$('ref').dispatchEvent(new Event('change',{bubbles:true}));const w=$('ref').parentElement;if(w)w.classList.add('hide');let p=$('vivSel');if(!p){p=document.createElement('p');p.id='vivSel';p.style.fontWeight='700';$('ref').parentElement.parentElement.insertBefore(p,$('ref').parentElement)}const v=VIVIENDAS.find(x=>x.id===id);p.textContent=v?v.nombre:'';}}
+function empezarCon(id){$('portada').classList.add('hide');document.body.classList.add('enform');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);if(id){$('ref').value=id;$('ref').dispatchEvent(new Event('change',{bubbles:true}));const w=$('ref').parentElement;if(w)w.classList.add('hide');let p=$('vivSel');if(!p){p=document.createElement('p');p.id='vivSel';p.style.fontWeight='700';$('ref').parentElement.parentElement.insertBefore(p,$('ref').parentElement)}const v=VIVIENDAS.find(x=>x.id===id);p.textContent=v?v.nombre:'';}}
 function pintarCards(){const c=$('cards');if(!c)return;c.innerHTML=VIVIENDAS.map(v=>{const d=[v.m2?v.m2+' m²':'',v.hab?v.hab+(Number(v.hab)==1?' hab.':' hab.'):'',v.banos?v.banos+(Number(v.banos)==1?' baño':' baños'):''].filter(Boolean).join(' · ');return `<div class="vcard">${v.foto?`<img src="${esc(v.foto)}" alt="${esc(v.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="in"><div class="price">${fmt(v.renta)} €/mes</div><b>${esc(v.nombre)}</b><div class="st">${esc(d)}</div><div class="b"><button type="button" class="btn" data-viv="${esc(v.id)}">Empezar solicitud</button>${v.enlace?`<a class="btn o" href="${esc(v.enlace)}" target="_blank" rel="noopener">Ver más información</a>`:''}</div></div></div>`}).join('');pintarZonas()}
 function zonasDisp(){const z=[...new Set(VIVIENDAS.map(v=>v.zona).filter(Boolean))];return z.length?z:['Huelin','La Trinidad']}
 function pintarZonas(){const l=$('zl');if(!l)return;const sel=[...l.querySelectorAll('input:checked')].map(x=>x.value);l.innerHTML=zonasDisp().map(z=>`<label><input type="checkbox" value="${esc(z)}"${sel.includes(z)?' checked':''}>${esc(z)}</label>`).join('')+'<button type="button" class="btn" id="zok" style="margin-top:6px">Listo</button>'}
@@ -561,7 +561,7 @@ if(location.hash==='#en')ini='en';
 setLang(ini);
 let hay=false;try{hay=!!localStorage.getItem(KEY)}catch(e){}
 const pasoIni=cargar();if($('ref').value!==refGuardado)pintarViviendas();pintar();
-if(hay){$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(pasoIni,false);}
+if(hay){$('portada').classList.add('hide');document.body.classList.add('enform');$('formW').classList.remove('hide');verPaso(pasoIni,false);}
 else{applyLang();}
 }
 
