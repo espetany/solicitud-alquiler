@@ -480,9 +480,28 @@ $('topMeter').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 if(b.dataset.act==='adulto'){verPaso(0,true);$('adultos').focus();return}
 let i=1;for(;i<=nAd();i++)if(val('aval_'+i)!=='Sí')break;if(i>nAd())i=1;
 const s=$('aval_'+i);s.value='Sí';s.dispatchEvent(new Event('change',{bubbles:true}));s.scrollIntoView({block:'center'});s.focus();});
-$('empezarF').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);$('paso_finaer').checked=true;$('paso_finaer').dispatchEvent(new Event('change',{bubbles:true}))});
+if($('empezarF'))$('empezarF').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);$('paso_finaer').checked=true;$('paso_finaer').dispatchEvent(new Event('change',{bubbles:true}))});
 let irFin=false;$('finTerminar').addEventListener('click',()=>{irFin=true;verPaso(4,true)});
-$('empezar').addEventListener('click',()=>{$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0)});
+function empezarCon(id){$('portada').classList.add('hide');$('formW').classList.remove('hide');verPaso(0,true);window.scrollTo(0,0);if(id){$('ref').value=id;$('ref').dispatchEvent(new Event('change',{bubbles:true}));const w=$('ref').parentElement;if(w)w.classList.add('hide');let p=$('vivSel');if(!p){p=document.createElement('p');p.id='vivSel';p.style.fontWeight='700';$('ref').parentElement.parentElement.insertBefore(p,$('ref').parentElement)}const v=VIVIENDAS.find(x=>x.id===id);p.textContent=v?v.nombre:'';}}
+function pintarCards(){const c=$('cards');if(!c)return;c.innerHTML=VIVIENDAS.map(v=>{const d=[v.m2?v.m2+' m²':'',v.hab?v.hab+(Number(v.hab)==1?' hab.':' hab.'):'',v.banos?v.banos+(Number(v.banos)==1?' baño':' baños'):''].filter(Boolean).join(' · ');return `<div class="vcard">${v.foto?`<img src="${esc(v.foto)}" alt="${esc(v.nombre)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div class="in"><div class="price">${fmt(v.renta)} €/mes</div><b>${esc(v.nombre)}</b><div class="st">${esc(d)}</div><div class="b"><button type="button" class="btn" data-viv="${esc(v.id)}">Empezar solicitud</button>${v.enlace?`<a class="btn o" href="${esc(v.enlace)}" target="_blank" rel="noopener">Ver más información</a>`:''}</div></div></div>`}).join('');pintarZonas()}
+function zonasDisp(){const z=[...new Set(VIVIENDAS.map(v=>v.zona).filter(Boolean))];return z.length?z:['Huelin','La Trinidad']}
+function pintarZonas(){const l=$('zl');if(!l)return;const sel=[...l.querySelectorAll('input:checked')].map(x=>x.value);l.innerHTML=zonasDisp().map(z=>`<label><input type="checkbox" value="${esc(z)}"${sel.includes(z)?' checked':''}>${esc(z)}</label>`).join('')+'<button type="button" class="btn" id="zok" style="margin-top:6px">Listo</button>'}
+function zonasTxt(){const v=[...$('zl').querySelectorAll('input:checked')].map(x=>x.value);return v.length?v.join(', '):'Cualquier zona'}
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.viv){empezarCon(t.dataset.viv);return}
+if(t.dataset&&t.dataset.m){$(t.dataset.m).classList.remove('hide');return}
+if(t.dataset&&t.dataset.go){const s=$(t.dataset.go);if(s)s.scrollIntoView({behavior:'smooth'});return}
+if(t.classList&&t.classList.contains('mcl')||(t.classList&&t.classList.contains('modal'))){document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'));return}
+if(t.id==='zsel'){$('zl').classList.toggle('hide');return}
+if(t.id==='zok'){$('zl').classList.add('hide');$('zsel').textContent=zonasTxt();return}
+if(t.closest&&t.closest('#zl')&&t.type==='checkbox'){$('zsel').textContent=zonasTxt();}});
+$('le_cuando').addEventListener('change',()=>$('le_mes').classList.toggle('hide',$('le_cuando').value!=='Mes concreto'));
+$('le_tipo').addEventListener('change',()=>$('le_contw').classList.toggle('hide',$('le_tipo').value!=='Cuenta ajena'));
+$('le_nac').addEventListener('input',()=>{const n=$('le_nac').value.trim().toLowerCase();$('le_niew').classList.toggle('hide',!n||/^(espa(ñ|n)ola?|espa(ñ|n)a|spanish|spain)$/.test(n))});
+$('le_masc').addEventListener('change',()=>$('le_mascw').classList.toggle('hide',$('le_masc').value!=='Sí'));
+$('le_sig').addEventListener('click',()=>{$('le1').classList.add('hide');$('le2').classList.remove('hide')});
+$('le_env').addEventListener('click',async()=>{const er=$('le_err');er.classList.add('hide');if(!$('le_nom').value.trim()||!$('le_tel').value.trim()){er.textContent='Indica tu nombre y un teléfono de contacto.';er.classList.remove('hide');return}if(!$('le_ok').checked){er.textContent='Marca la casilla para poder contactarte.';er.classList.remove('hide');return}
+const d={nombre:$('le_nom').value.trim(),telefono:$('le_tel').value.trim(),mudanza:$('le_cuando').value,mes:$('le_mes').value,zonas:zonasTxt(),habitaciones:$('le_hab').value,parking:$('le_park').value,nota:$('le_nota').value.trim(),ingresos:$('le_ing').value.trim(),tipoIngresos:$('le_tipo').value,contrato:$('le_tipo').value==='Cuenta ajena'?$('le_cont').value:'',personas:$('le_pers').value,nacionalidad:$('le_nac').value.trim(),nie:$('le_niew').classList.contains('hide')?'':$('le_nie').value,mascota:$('le_masc').value,mascotaTipo:$('le_masc').value==='Sí'?$('le_mastipo').value.trim():'',fuma:$('le_fuma').value,acepta:'Sí',idioma:document.documentElement.lang||'es'};
+$('le_env').disabled=true;try{if(ENDPOINT){const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({tipo:'espera',datos:d})});const j=await r.json();if(!j.ok)throw 0}$('le2').classList.add('hide');$('le_fin').classList.remove('hide')}catch(x){er.textContent='No hemos podido enviarlo. Inténtalo de nuevo en un momento.';er.classList.remove('hide');$('le_env').disabled=false}});
 $('prev').addEventListener('click',()=>verPaso(paso-1,true));
 f.addEventListener('submit',e=>{
 e.preventDefault();
@@ -529,9 +548,9 @@ $('editar').addEventListener('click',()=>{$('resumen').classList.add('hide');['n
 
 // ---------- Viviendas ----------
 function pintarViviendas(){const sel=$('ref').value||refGuardado;$('ref').innerHTML=ELIGE+VIVIENDAS.map(v=>`<option value="${esc(v.id)}">${esc(v.nombre)} · ${fmt(v.renta)} €/mes</option>`).join('');$('ref').value=sel;applyLang($('ref'));}
-pintarViviendas();
+pintarViviendas();pintarCards();
 if(ENDPOINT){fetch('https://open.er-api.com/v6/latest/EUR').then(r=>r.json()).then(j=>{if(j&&j.rates){Object.keys(RATES).forEach(c=>{if(j.rates[c])RATES[c]=j.rates[c]});const d=new Date(j.time_last_update_unix*1000);TASAS_FECHA=d.toLocaleDateString('es-ES');pintar()}}).catch(()=>{});}
-if(ENDPOINT){$('demo').classList.add('hide');fetch(ENDPOINT+'?viviendas=1').then(r=>r.json()).then(j=>{if(j.ok&&j.viviendas.length){VIVIENDAS=j.viviendas;pintarViviendas()}}).catch(()=>{})}
+if(ENDPOINT){$('demo').classList.add('hide');fetch(ENDPOINT+'?viviendas=1').then(r=>r.json()).then(j=>{if(j.ok&&j.viviendas.length){VIVIENDAS=j.viviendas;pintarViviendas();pintarCards()}}).catch(()=>{})}
 document.querySelectorAll('option').forEach(x=>{if(!x.hasAttribute('value'))x.value=x.text});
 $('ref').addEventListener('change',()=>{const v=VIVIENDAS.find(x=>x.id===$('ref').value);$('renta').value=v?v.renta:'';pintar()});
 $('lang_es').addEventListener('click',()=>{setLang('es');if(location.hash==='#en')history.replaceState(null,'',location.pathname+location.search)});
