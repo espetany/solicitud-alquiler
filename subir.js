@@ -29,7 +29,7 @@ function fallo(t) { app.innerHTML = ''; app.appendChild(el('p', { class: 'msg er
 function b64(f) { return new Promise(function (ok, ko) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = ko; r.readAsDataURL(f); }); }
 
 if (!C || !T) { fallo(TXT.es.errEnlace); return; }
-fetch(ENDPOINT + '?accion=subir&c=' + encodeURIComponent(C) + '&t=' + encodeURIComponent(T)).then(function (r) { return r.json(); }).then(function (j) {
+fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ tipo: 'info', codigo: C, token: T }) }).then(function (r) { return r.json(); }).then(function (j) {
   var L = TXT[j && j.idioma === 'en' ? 'en' : 'es'];
   if (!j || !j.ok) { fallo(j && j.error === 'caducado' ? L.errCad : L.errEnlace); return; }
   document.documentElement.lang = j.idioma === 'en' ? 'en' : 'es';
