@@ -280,7 +280,7 @@ T('tit_'+i,i>n||em);if(i>n||em)continue;
 $('tith_'+i).textContent=(em?'Ocupante ':'Titular ')+i+(val('nom_'+i)?' · '+val('nom_'+i):'');
 T('lab_'+i,em);T('docnw_'+i,vi);const ng=val('natg_'+i),fue=ng==='De fuera de la UE';T('natpw_'+i,!ng||ng==='Española');T('ntw_'+i,!(fue||val('doct_'+i)==='Pasaporte'));T('nifw_'+i,!(fue||val('doct_'+i)==='NIE'));
 T('niew_'+i,!(fue&&!['','Sí, en vigor'].includes(val('ntram_'+i))));T('extw_'+i,!ng||ng==='Española'||em);
-$('ltel_'+i).textContent=i===1||!vi?'Teléfono *':'Teléfono (opcional)';$('lmail_'+i).textContent=vi?'Email (opcional)':'Email *';
+$('ltel_'+i).textContent=i===1||!vi?'Teléfono *':'Teléfono (opcional)';$('lmail_'+i).textContent=vi&&i>1?'Email (opcional)':'Email *';
 pintarLab(String(i));T('avb_'+i,val('aval_'+i)!=='Sí');pintarLab('a'+i);
 }
 for(let i=1;i<=MAXT;i++)T('edw'+i,i>nMe());T('edadWrap',nMe()<1);
@@ -413,7 +413,7 @@ const m=c.id.match(/^tit_(\d)$/);if(m)return 'la ficha del titular '+m[1];
 return ({sViv:'la vivienda',sVisita:'la visita',sPaso:'cómo queréis continuar',sEmp:'los datos de la empresa',sGar:'las garantías',sEnv:'las casillas de consentimiento'})[c.id]||'';}
 function opcional(el){const n=el.name,vi=visita();
 if(['web','nota','fuente','renta'].includes(n)||(el.closest('#sVisita')&&!['vcont','vtel','citaDia','citaHora'].includes(n)))return true;
-if(vi&&(/^mail_\d$/.test(n)||n==='eMail'||(/^tel_\d$/.test(n)&&n!=='tel_1')))return true;
+if(vi&&((/^mail_\d$/.test(n)&&n!=='mail_1')||(/^tel_\d$/.test(n)&&n!=='tel_1')))return true;
 const lab=el.id&&document.querySelector(`label[for="${el.id}"]`);return !!(lab&&/\((opcional|optional)\)/i.test(lab.textContent));}
 function faltas(){
 const bad=[],vistos=new Set();
