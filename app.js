@@ -230,7 +230,7 @@ $('li_'+k).textContent=bruto(k)?'Salario bruto anual *':(L[4]||LBL0[4]);
 
 function docsLab(k){
 const p=perfil(k);if(!p)return [];let lab=DOCS[p].slice();
-if(['ind','fun'].includes(p)&&on('sinw_'+k)&&$('sinnom_'+k).checked)lab=SINNOMINA;
+if(['ind','fun'].includes(p)&&on('sinw_'+k)&&$('sinnom_'+k).checked)lab=SINNOMINA.slice();
 // Contrato si lleva poco tiempo: sirve para comprobar el periodo de prueba
 const reciente=()=>{const d=vis('desde_'+k);if(!d)return false;const [y,mo]=d.split('-').map(Number);const n=new Date();return (n.getFullYear()-y)*12+(n.getMonth()+1-mo)<12};
 if(['ind','fun'].includes(p)&&!lab.some(x=>x[0]==='Contrato de trabajo')&&(reciente()||['No, aún no','No lo sé'].includes(vis('prueba_'+k))))lab.push(['Contrato de trabajo','Lleva poco tiempo: sirve para comprobar el periodo de prueba']);
